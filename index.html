@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 完全指南 - 让 AI 成为你的数字员工</title>
+
+    <!-- Fonts: Noto Sans SC + Clash Display + Satoshi -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===========================================
+           CSS VARIABLES: Neon Shanghai + Neon Cyber
+           =========================================== */
+        :root {
+            /* Neon Shanghai Colors */
+            --bg-primary: #0d0d1a;
+            --bg-secondary: #12122a;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --text-primary: #f0f0ff;
+            --text-secondary: #a0a0c0;
+            --text-muted: #6a6a8a;
+
+            /* Neon Accents */
+            --accent-pink: #ff3c78;
+            --accent-cyan: #00e5ff;
+            --accent-gold: #ffd700;
+            --accent-green: #4ade80;
+            --accent-glow-pink: rgba(255, 60, 120, 0.4);
+            --accent-glow-cyan: rgba(0, 229, 255, 0.3);
+
+            /* Grid */
+            --grid-color: rgba(0, 229, 255, 0.04);
+
+            /* Typography */
+            --font-display: 'Clash Display', 'Noto Sans SC', sans-serif;
+            --font-body: 'Satoshi', 'Noto Sans SC', sans-serif;
+            --font-chinese: 'Noto Sans SC', sans-serif;
+
+            /* Responsive Sizes */
+            --title-size: clamp(2.2rem, 6vw, 4.5rem);
+            --h2-size: clamp(1.4rem, 3.5vw, 2.5rem);
+            --h3-size: clamp(1rem, 2vw, 1.5rem);
+            --body-size: clamp(0.8rem, 1.4vw, 1rem);
+            --small-size: clamp(0.65rem, 1vw, 0.8rem);
+
+            /* Spacing */
+            --slide-padding: clamp(1.5rem, 4vw, 4rem);
+            --content-gap: clamp(0.75rem, 2vw, 1.5rem);
+            --element-gap: clamp(0.4rem, 1vw, 0.75rem);
+        }
+
+        /* ===========================================
+           RESET & BASE
+           =========================================== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.7;
+            letter-spacing: 0.02em;
+        }
+
+        html {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* ===========================================
+           PARTICLE CANVAS BACKGROUND
+           =========================================== */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===========================================
+           SLIDE BASE
+           =========================================== */
+        .slide {
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            scroll-snap-align: start;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Grid Background */
+        .slide::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: clamp(30px, 4vw, 50px) clamp(30px, 4vh, 50px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .slide-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            max-height: 100%;
+            overflow: hidden;
+            padding: var(--slide-padding);
+            position: relative;
+        }
+
+        /* Two column layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: clamp(1.5rem, 4vw, 3rem);
+            align-items: start;
+            margin-top: var(--content-gap);
+        }
+
+        .two-col-wide {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: clamp(1.5rem, 4vw, 3rem);
+            align-items: start;
+            margin-top: var(--content-gap);
+        }
+
+        /* ===========================================
+           TYPOGRAPHY
+           =========================================== */
+        h1, h2, h3, .display {
+            font-family: var(--font-display);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+
+        .title-main {
+            font-size: var(--title-size);
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 30px var(--accent-glow-cyan));
+        }
+
+        .title-glow {
+            text-shadow:
+                0 0 20px var(--accent-glow-cyan),
+                0 0 40px var(--accent-glow-pink);
+        }
+
+        .subtitle {
+            font-family: var(--font-chinese);
+            font-size: var(--h3-size);
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: var(--element-gap);
+        }
+
+        .label {
+            font-family: var(--font-body);
+            font-size: var(--small-size);
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            opacity: 0.8;
+        }
+
+        .body-text {
+            font-family: var(--font-chinese);
+            font-size: var(--body-size);
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .highlight {
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .highlight-pink {
+            color: var(--accent-pink);
+            font-weight: 600;
+        }
+
+        .highlight-gold {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        /* ===========================================
+           NEON ELEMENTS
+           =========================================== */
+        .neon-border {
+            border: 1px solid var(--accent-cyan);
+            box-shadow:
+                0 0 10px var(--accent-glow-cyan),
+                inset 0 0 10px rgba(0, 229, 255, 0.05);
+        }
+
+        .neon-glow-pink {
+            color: var(--accent-pink);
+            text-shadow: 0 0 20px var(--accent-glow-pink);
+        }
+
+        .neon-glow-cyan {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 20px var(--accent-glow-cyan);
+        }
+
+        .rule {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent-cyan), transparent);
+            margin: var(--element-gap) 0;
+            opacity: 0.5;
+        }
+
+        /* ===========================================
+           CARDS & CONTAINERS
+           =========================================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: clamp(6px, 1vw, 12px);
+            padding: clamp(0.75rem, 2vw, 1.5rem);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px var(--accent-glow-cyan);
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+            margin-top: var(--content-gap);
+        }
+
+        .card-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(0.5rem, 1.5vw, 1rem);
+            margin-top: var(--content-gap);
+        }
+
+        .card-icon {
+            font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+            margin-bottom: 0.3em;
+        }
+
+        .card h3 {
+            font-family: var(--font-chinese);
+            font-size: var(--h3-size);
+            font-weight: 700;
+            margin-bottom: 0.3em;
+        }
+
+        .card p {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ===========================================
+           SLIDE TYPE: COVER
+           =========================================== */
+        .slide-cover .slide-content {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .slide-cover .meta {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            margin-top: var(--content-gap);
+        }
+
+        .cover-badges {
+            display: flex;
+            gap: 0.75em;
+            margin-top: var(--content-gap);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cover-badge {
+            padding: 0.4em 1em;
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            border-radius: 100px;
+            font-size: var(--small-size);
+            color: var(--accent-cyan);
+        }
+
+        /* ===========================================
+           SLIDE TYPE: BIG TEXT
+           =========================================== */
+        .slide-bigtext .slide-content {
+            justify-content: center;
+        }
+
+        .slide-bigtext .big-text {
+            font-family: var(--font-chinese);
+            font-size: clamp(1.5rem, 4vw, 2.8rem);
+            font-weight: 700;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+
+        /* ===========================================
+           SLIDE TYPE: CONTENT
+           =========================================== */
+        .content-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: var(--element-gap);
+            margin-top: var(--content-gap);
+        }
+
+        .content-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75em;
+            font-family: var(--font-chinese);
+            font-size: var(--body-size);
+        }
+
+        .content-list .bullet {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            flex-shrink: 0;
+            min-width: 1.5em;
+        }
+
+        .content-list .desc {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            margin-top: 0.2em;
+        }
+
+        /* Compact list for more items */
+        .compact-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--element-gap);
+            margin-top: var(--content-gap);
+        }
+
+        .compact-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            font-size: var(--body-size);
+        }
+
+        .compact-list li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            flex-shrink: 0;
+        }
+
+        /* ===========================================
+           SLIDE TYPE: COMPARE
+           =========================================== */
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: clamp(0.75rem, 2vw, 2rem);
+            align-items: stretch;
+            margin-top: var(--content-gap);
+        }
+
+        .compare-col {
+            padding: clamp(0.75rem, 1.5vw, 1.5rem);
+            border-radius: clamp(6px, 1vw, 12px);
+        }
+
+        .compare-col--left {
+            background: rgba(255, 60, 120, 0.08);
+            border: 1px solid rgba(255, 60, 120, 0.2);
+        }
+
+        .compare-col--right {
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .compare-divider {
+            display: flex;
+            align-items: center;
+            font-family: var(--font-display);
+            font-size: clamp(0.8rem, 1.5vw, 1.2rem);
+            font-weight: 700;
+            opacity: 0.25;
+        }
+
+        .compare-tag {
+            font-size: var(--small-size);
+            font-weight: 600;
+            margin-bottom: 0.3em;
+        }
+
+        .compare-title {
+            font-family: var(--font-chinese);
+            font-size: var(--h3-size);
+            font-weight: 700;
+            margin-bottom: 0.5em;
+        }
+
+        .compare-list {
+            list-style: none;
+        }
+
+        .compare-list li {
+            font-size: var(--small-size);
+            padding: 0.25em 0;
+            opacity: 0.85;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .compare-list li::before {
+            content: '•';
+            color: inherit;
+            opacity: 0.5;
+        }
+
+        /* ===========================================
+           SLIDE TYPE: BIG NUMBER
+           =========================================== */
+        .big-number-layout {
+            display: flex;
+            flex-direction: column;
+            gap: var(--content-gap);
+        }
+
+        .big-number {
+            font-family: var(--font-display);
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .big-number-value {
+            font-size: clamp(5rem, 16vw, 12rem);
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 40px var(--accent-glow-cyan));
+        }
+
+        .big-number-unit {
+            font-size: clamp(1.5rem, 5vw, 4rem);
+            color: var(--text-secondary);
+        }
+
+        .big-number-label {
+            font-family: var(--font-chinese);
+            font-size: var(--h2-size);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(0.5rem, 1.5vw, 1.5rem);
+            margin-top: var(--content-gap);
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: clamp(0.5rem, 1vw, 1rem);
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 229, 255, 0.1);
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .stat-label {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            margin-top: 0.2em;
+        }
+
+        /* ===========================================
+           SLIDE TYPE: SCENARIO CARD
+           =========================================== */
+        .scenario-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: clamp(1.5rem, 4vw, 3rem);
+            align-items: start;
+        }
+
+        .scenario-left {
+            display: flex;
+            flex-direction: column;
+            gap: var(--element-gap);
+        }
+
+        .scenario-icon {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            line-height: 1;
+        }
+
+        .scenario-title {
+            font-family: var(--font-chinese);
+            font-size: var(--h2-size);
+            font-weight: 700;
+        }
+
+        .scenario-desc {
+            font-size: var(--body-size);
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .scenario-right {
+            display: flex;
+            flex-direction: column;
+            gap: var(--element-gap);
+        }
+
+        .scenario-features {
+            display: flex;
+            flex-direction: column;
+            gap: var(--element-gap);
+        }
+
+        .scenario-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75em;
+            font-size: var(--body-size);
+            padding: clamp(0.5rem, 1vw, 0.75rem);
+            background: var(--bg-card);
+            border-radius: 8px;
+            border-left: 2px solid var(--accent-cyan);
+        }
+
+        .scenario-feature-icon {
+            flex-shrink: 0;
+            color: var(--accent-cyan);
+        }
+
+        .scenario-feature strong {
+            color: var(--text-primary);
+        }
+
+        .scenario-feature span {
+            color: var(--text-secondary);
+            font-size: var(--small-size);
+        }
+
+        .scenario-example {
+            margin-top: var(--element-gap);
+            padding: clamp(0.5rem, 1vw, 0.75rem);
+            background: rgba(255, 60, 120, 0.08);
+            border: 1px solid rgba(255, 60, 120, 0.2);
+            border-radius: 8px;
+            font-size: var(--small-size);
+        }
+
+        .scenario-example-label {
+            color: var(--accent-pink);
+            font-weight: 600;
+            margin-bottom: 0.3em;
+        }
+
+        /* ===========================================
+           SLIDE TYPE: CODE
+           =========================================== */
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: clamp(6px, 1vw, 10px);
+            padding: clamp(0.75rem, 2vw, 1.5rem);
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+            color: var(--accent-cyan);
+            overflow-x: auto;
+            margin-top: var(--content-gap);
+            line-height: 1.6;
+        }
+
+        .code-block .prompt {
+            color: var(--accent-pink);
+        }
+
+        .code-block .comment {
+            color: var(--text-muted);
+        }
+
+        .code-block .success {
+            color: var(--accent-green);
+        }
+
+        .code-block .output {
+            color: var(--text-secondary);
+        }
+
+        /* ===========================================
+           SLIDE TYPE: QUOTE
+           =========================================== */
+        .quote-layout {
+            display: flex;
+            flex-direction: column;
+            gap: var(--content-gap);
+            max-width: min(90vw, 900px);
+        }
+
+        .quote-mark {
+            font-family: var(--font-display);
+            font-size: clamp(5rem, 12vw, 10rem);
+            line-height: 0.6;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0.3;
+        }
+
+        .quote-text {
+            font-family: var(--font-chinese);
+            font-size: clamp(1.3rem, 3.5vw, 2.4rem);
+            font-weight: 700;
+            line-height: 1.5;
+            margin-top: calc(-1 * var(--content-gap));
+        }
+
+        .quote-attribution {
+            display: flex;
+            align-items: center;
+            gap: 1em;
+            font-size: var(--body-size);
+            color: var(--text-secondary);
+        }
+
+        .quote-attribution::before {
+            content: '';
+            width: clamp(2rem, 4vw, 3rem);
+            height: 2px;
+            background: var(--accent-cyan);
+        }
+
+        /* ===========================================
+           SLIDE TYPE: CLOSING
+           =========================================== */
+        .slide-closing .slide-content {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .closing-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--element-gap);
+            margin-top: var(--content-gap);
+        }
+
+        .closing-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5em;
+            padding: 0.6em 1.2em;
+            background: transparent;
+            border: 1px solid var(--accent-cyan);
+            border-radius: 100px;
+            color: var(--accent-cyan);
+            font-size: var(--small-size);
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .closing-link:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            box-shadow: 0 0 20px var(--accent-glow-cyan);
+        }
+
+        /* ===========================================
+           ARCHITECTURE DIAGRAM
+           =========================================== */
+        .arch-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(0.5rem, 1.5vw, 1.5rem);
+            margin-top: var(--content-gap);
+            flex-wrap: wrap;
+        }
+
+        .arch-box {
+            padding: clamp(0.6rem, 1.5vw, 1.2rem) clamp(0.8rem, 2vw, 1.5rem);
+            border-radius: clamp(6px, 1vw, 10px);
+            text-align: center;
+            font-family: var(--font-chinese);
+            font-size: var(--small-size);
+            font-weight: 600;
+            min-width: clamp(100px, 15vw, 160px);
+        }
+
+        .arch-box--input {
+            background: rgba(255, 60, 120, 0.15);
+            border: 1px solid var(--accent-pink);
+        }
+
+        .arch-box--core {
+            background: rgba(0, 229, 255, 0.15);
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 0 20px var(--accent-glow-cyan);
+        }
+
+        .arch-box--output {
+            background: rgba(255, 215, 0, 0.15);
+            border: 1px solid var(--accent-gold);
+        }
+
+        .arch-box-icon {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            margin-bottom: 0.2em;
+        }
+
+        .arch-box-title {
+            font-weight: 700;
+            margin-bottom: 0.2em;
+        }
+
+        .arch-box-sub {
+            font-size: calc(var(--small-size) * 0.9);
+            opacity: 0.7;
+        }
+
+        .arch-arrow {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            color: var(--text-muted);
+        }
+
+        /* ===========================================
+           PROCESS STEPS
+           =========================================== */
+        .process-steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(0.5rem, 1.5vw, 1.5rem);
+            margin-top: var(--content-gap);
+        }
+
+        .process-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 0.4em;
+            padding: clamp(0.5rem, 1vw, 1rem);
+            background: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid rgba(0, 229, 255, 0.1);
+        }
+
+        .step-number {
+            width: clamp(2rem, 4vw, 2.8rem);
+            height: clamp(2rem, 4vw, 2.8rem);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+            color: var(--bg-primary);
+        }
+
+        .step-title {
+            font-family: var(--font-chinese);
+            font-size: var(--body-size);
+            font-weight: 600;
+        }
+
+        .step-desc {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* ===========================================
+           TIPS BOX
+           =========================================== */
+        .tips-box {
+            margin-top: var(--content-gap);
+            padding: clamp(0.6rem, 1.5vw, 1rem);
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 8px;
+        }
+
+        .tips-box-title {
+            color: var(--accent-gold);
+            font-weight: 600;
+            font-size: var(--small-size);
+            margin-bottom: 0.3em;
+        }
+
+        .tips-box p {
+            font-size: var(--small-size);
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* ===========================================
+           WARNING BOX
+           =========================================== */
+        .warning-box {
+            padding: clamp(0.6rem, 1.5vw, 1rem);
+            background: rgba(255, 60, 120, 0.08);
+            border: 1px solid rgba(255, 60, 120, 0.3);
+            border-radius: 8px;
+        }
+
+        .warning-box-title {
+            color: var(--accent-pink);
+            font-weight: 600;
+            font-size: var(--small-size);
+            margin-bottom: 0.3em;
+        }
+
+        /* ===========================================
+           PROGRESS BAR
+           =========================================== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+            z-index: 1000;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--accent-glow-cyan);
+        }
+
+        /* ===========================================
+           NAV DOTS
+           =========================================== */
+        .nav-dots {
+            position: fixed;
+            right: clamp(0.75rem, 1.5vw, 1.5rem);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: clamp(4px, 0.8vh, 8px);
+            z-index: 1000;
+        }
+
+        .nav-dot {
+            width: clamp(6px, 0.8vw, 8px);
+            height: clamp(6px, 0.8vw, 8px);
+            border-radius: 50%;
+            background: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 0;
+        }
+
+        .nav-dot:hover {
+            background: var(--accent-cyan);
+            transform: scale(1.3);
+        }
+
+        .nav-dot.active {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 10px var(--accent-glow-cyan);
+        }
+
+        /* ===========================================
+           KEYBOARD HINT
+           =========================================== */
+        .keyboard-hint {
+            position: fixed;
+            bottom: clamp(0.75rem, 1.5vw, 1.5rem);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.75em;
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            z-index: 1000;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .keyboard-hint:hover {
+            opacity: 1;
+        }
+
+        .key {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.6em;
+            padding: 0.2em 0.5em;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            font-family: var(--font-body);
+        }
+
+        /* ===========================================
+           SLIDE COUNTER
+           =========================================== */
+        .slide-counter {
+            position: fixed;
+            bottom: clamp(0.75rem, 1.5vw, 1.5rem);
+            right: clamp(0.75rem, 1.5vw, 1.5rem);
+            font-family: var(--font-display);
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            z-index: 1000;
+        }
+
+        .slide-counter .current {
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        /* ===========================================
+           LOGO
+           =========================================== */
+        .logo {
+            position: fixed;
+            top: clamp(0.75rem, 2vw, 1.5rem);
+            right: clamp(0.75rem, 2vw, 1.5rem);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .logo img {
+            height: clamp(50px, 8vw, 85px);
+            width: auto;
+            border-radius: 8px;
+            opacity: 0.95;
+            transition: opacity 0.3s ease;
+        }
+
+        .logo img:hover {
+            opacity: 1;
+        }
+
+        /* OpenClaw Logo on Cover */
+        .openclaw-logo {
+            width: clamp(120px, 20vw, 200px);
+            height: auto;
+            margin-bottom: 1.5em;
+            filter: drop-shadow(0 0 25px rgba(255, 60, 120, 0.6));
+        }
+
+        /* ===========================================
+           ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.15s; }
+        .delay-3 { transition-delay: 0.2s; }
+        .delay-4 { transition-delay: 0.25s; }
+        .delay-5 { transition-delay: 0.3s; }
+
+        /* ===========================================
+           RESPONSIVE: HEIGHT BREAKPOINTS
+           =========================================== */
+        @media (max-height: 750px) {
+            :root {
+                --slide-padding: clamp(1rem, 3vw, 2.5rem);
+                --content-gap: clamp(0.5rem, 1.5vw, 1rem);
+                --title-size: clamp(1.8rem, 5vw, 3.5rem);
+            }
+        }
+
+        @media (max-height: 650px) {
+            :root {
+                --slide-padding: clamp(0.75rem, 2.5vw, 2rem);
+                --title-size: clamp(1.5rem, 4.5vw, 3rem);
+                --body-size: clamp(0.7rem, 1.2vw, 0.9rem);
+            }
+
+            .nav-dots, .keyboard-hint {
+                display: none;
+            }
+        }
+
+        @media (max-height: 550px) {
+            :root {
+                --slide-padding: clamp(0.5rem, 2vw, 1.5rem);
+                --title-size: clamp(1.2rem, 4vw, 2rem);
+            }
+        }
+
+        /* ===========================================
+           RESPONSIVE: WIDTH BREAKPOINTS
+           =========================================== */
+        @media (max-width: 900px) {
+            .two-col, .two-col-wide, .scenario-layout {
+                grid-template-columns: 1fr;
+                gap: var(--content-gap);
+            }
+
+            .card-grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .process-steps {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .compare-grid {
+                grid-template-columns: 1fr;
+                gap: var(--element-gap);
+            }
+
+            .compare-divider {
+                display: none;
+            }
+
+            .arch-diagram {
+                flex-direction: column;
+            }
+
+            .arch-arrow {
+                transform: rotate(90deg);
+            }
+
+            .compact-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .card-grid, .card-grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-dots {
+                display: none;
+            }
+
+            .process-steps {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===========================================
+           REDUCED MOTION
+           =========================================== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+
+            html {
+                scroll-behavior: auto;
+            }
+        }
+
+        @page {
+            size: 13.333in 8.25in;
+            margin: 0;
+        }
+
+        /* ===========================================
+           PDF EXPORT MODE
+           =========================================== */
+        body.pdf-export {
+            overflow: visible;
+            --title-size: clamp(2rem, 4.8vw, 4rem);
+            --h2-size: clamp(1.3rem, 3vw, 2.2rem);
+            --h3-size: clamp(0.95rem, 1.8vw, 1.35rem);
+            --body-size: clamp(0.72rem, 1.1vw, 0.92rem);
+            --small-size: clamp(0.58rem, 0.8vw, 0.74rem);
+            --slide-padding: 1.1rem;
+            --content-gap: 0.65rem;
+            --element-gap: 0.32rem;
+        }
+
+        body.pdf-export #particle-canvas,
+        body.pdf-export .nav-dots,
+        body.pdf-export .progress-bar,
+        body.pdf-export .slide-counter,
+        body.pdf-export .keyboard-hint,
+        body.pdf-export .logo,
+        body.pdf-export .slide-nav,
+        body.pdf-export .progress-bar-container {
+            display: none !important;
+        }
+
+        body.pdf-export .slide {
+            width: 100%;
+            height: auto;
+            min-height: 8.25in;
+            break-after: page;
+            page-break-after: always;
+            break-inside: auto;
+            page-break-inside: auto;
+            scroll-snap-align: none;
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: stretch;
+            padding: 0.22in 0.32in;
+            box-sizing: border-box;
+        }
+
+        body.pdf-export .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        body.pdf-export .slide-content,
+        body.pdf-export .slide-content *,
+        body.pdf-export .card,
+        body.pdf-export .code-block {
+            max-height: none !important;
+            overflow: visible !important;
+        }
+
+        body.pdf-export .slide-content {
+            width: 100%;
+            max-width: 100%;
+            justify-content: flex-start;
+        }
+
+        /* ===========================================
+           PRINT STYLES FOR PDF EXPORT
+           =========================================== */
+        @media print {
+            html {
+                scroll-snap-type: none;
+                scroll-behavior: auto;
+            }
+
+            body {
+                overflow: visible;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                color-adjust: exact;
+                --title-size: clamp(2rem, 4.8vw, 4rem);
+                --h2-size: clamp(1.3rem, 3vw, 2.2rem);
+                --h3-size: clamp(0.95rem, 1.8vw, 1.35rem);
+                --body-size: clamp(0.72rem, 1.1vw, 0.92rem);
+                --small-size: clamp(0.58rem, 0.8vw, 0.74rem);
+                --slide-padding: 1.1rem;
+                --content-gap: 0.65rem;
+                --element-gap: 0.32rem;
+            }
+
+            #particle-canvas,
+            .nav-dots,
+            .progress-bar,
+            .slide-counter,
+            .keyboard-hint,
+            .logo,
+            .slide-nav,
+            .progress-bar-container {
+                display: none !important;
+            }
+
+            .slide {
+                width: 100%;
+                height: auto;
+                min-height: 8.25in;
+                break-after: page;
+                page-break-after: always;
+                break-inside: auto;
+                page-break-inside: auto;
+                scroll-snap-align: none;
+                overflow: visible;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: stretch;
+                padding: 0.22in 0.32in;
+                box-sizing: border-box;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .slide-content,
+            .slide-content *,
+            .card,
+            .code-block {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            .slide-content {
+                width: 100%;
+                max-width: 100%;
+                justify-content: flex-start;
+            }
+
+            .reveal {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+        }
+
+        .reveal {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+            transition: none !important;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Particle Background Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Logo -->
+    <div class="logo">
+        <img src="IMG_3685.PNG" alt="北国AI">
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progress-bar"></div>
+
+    <!-- Navigation Dots -->
+    <nav class="nav-dots" id="nav-dots" aria-label="Slide navigation"></nav>
+
+    <!-- Slide Counter -->
+    <div class="slide-counter">
+        <span class="current" id="current-slide">1</span> / <span id="total-slides">31</span>
+    </div>
+
+    <!-- Keyboard Hint -->
+    <div class="keyboard-hint">
+        <span class="key">←</span><span class="key">→</span> 或 <span class="key">Space</span> 导航
+    </div>
+
+    <!-- ========================================
+         PART 1: OPENING (Slides 1-3)
+         ======================================== -->
+
+    <!-- Slide 1: Cover -->
+    <section class="slide slide-cover" data-slide="1">
+        <div class="slide-content">
+            <!-- OpenClaw 小龙虾 Logo -->
+            <svg class="openclaw-logo reveal delay-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <!-- 身体 Body -->
+                <ellipse cx="100" cy="115" rx="35" ry="50" fill="#ff3c78"/>
+                <ellipse cx="100" cy="115" rx="28" ry="42" fill="#ff5a8a"/>
+                <!-- 头部 Head -->
+                <ellipse cx="100" cy="60" rx="32" ry="28" fill="#ff3c78"/>
+                <ellipse cx="100" cy="58" rx="25" ry="22" fill="#ff5a8a"/>
+                <!-- 眼睛 Eyes -->
+                <circle cx="85" cy="45" r="10" fill="#0d0d1a"/>
+                <circle cx="115" cy="45" r="10" fill="#0d0d1a"/>
+                <circle cx="87" cy="43" r="4" fill="#fff"/>
+                <circle cx="117" cy="43" r="4" fill="#fff"/>
+                <!-- 触须 Antennae -->
+                <path d="M80 35 Q60 15 45 5" stroke="#ff3c78" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <path d="M120 35 Q140 15 155 5" stroke="#ff3c78" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <circle cx="45" cy="5" r="5" fill="#00e5ff"/>
+                <circle cx="155" cy="5" r="5" fill="#00e5ff"/>
+                <!-- 大钳子 Claws -->
+                <ellipse cx="35" cy="85" rx="22" ry="15" fill="#ff3c78" transform="rotate(-30 35 85)"/>
+                <ellipse cx="165" cy="85" rx="22" ry="15" fill="#ff3c78" transform="rotate(30 165 85)"/>
+                <path d="M20 75 Q5 70 8 60" stroke="#ff3c78" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <path d="M20 95 Q5 100 8 110" stroke="#ff3c78" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <path d="M180 75 Q195 70 192 60" stroke="#ff3c78" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <path d="M180 95 Q195 100 192 110" stroke="#ff3c78" stroke-width="8" fill="none" stroke-linecap="round"/>
+                <!-- 小腿 Legs -->
+                <path d="M70 130 Q55 140 45 155" stroke="#ff3c78" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M75 145 Q60 155 50 170" stroke="#ff3c78" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M130 130 Q145 140 155 155" stroke="#ff3c78" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M125 145 Q140 155 150 170" stroke="#ff3c78" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <!-- 尾巴 Tail -->
+                <ellipse cx="100" cy="170" rx="20" ry="12" fill="#ff3c78"/>
+                <ellipse cx="100" cy="182" rx="25" ry="10" fill="#ff3c78"/>
+                <ellipse cx="100" cy="192" rx="18" ry="8" fill="#ff5a8a"/>
+            </svg>
+            <span class="label reveal delay-1">COMPLETE GUIDE · 完全指南</span>
+            <h1 class="title-main reveal delay-2">OpenClaw</h1>
+            <p class="subtitle reveal delay-3">让 AI 成为你的数字员工 · 从零到一的完整教程</p>
+            <div class="cover-badges reveal delay-4">
+                <span class="cover-badge">🤖 开源免费</span>
+                <span class="cover-badge">💻 本地运行</span>
+                <span class="cover-badge">🔒 隐私安全</span>
+                <span class="cover-badge">⚡ 100+ 技能</span>
+            </div>
+            <p class="meta reveal delay-5">面向小白用户 · 注重实用场景 · 手把手教学</p>
+        </div>
+    </section>
+
+    <!-- Slide 2: Big Text -->
+    <section class="slide slide-bigtext" data-slide="2">
+        <div class="slide-content">
+            <span class="label reveal delay-1">PAIN POINT · 痛点</span>
+            <hr class="rule reveal delay-1">
+            <p class="big-text reveal delay-2">
+                <span class="neon-glow-cyan">你有没有想过…</span>
+            </p>
+            <p class="big-text reveal delay-3" style="margin-top: var(--element-gap);">
+                每天花 <span class="neon-glow-pink">3 小时</span> 处理邮件、安排日程、发布内容<br>
+                这些重复性工作，<span class="highlight">能不能让 AI 自动完成？</span>
+            </p>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">💡 想象一下</div>
+                <p>早上醒来，AI 已经帮你分类了邮件、准备好了今日简报、甚至草拟了会议邀请…</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 3: Today's Agenda -->
+    <section class="slide" data-slide="3">
+        <div class="slide-content">
+            <span class="label reveal delay-1">AGENDA · 今天你将学到</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                4 大核心模块，从入门到实战
+            </h2>
+            <div class="card-grid-4 reveal delay-3">
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">01</div>
+                    <h3>认识</h3>
+                    <p>OpenClaw 是什么？能做什么？和普通 AI 有何不同？</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">02</div>
+                    <h3>安装</h3>
+                    <p>一键部署到你的电脑，零基础也能搞定</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">03</div>
+                    <h3>场景实战</h3>
+                    <p>8 大高频使用场景，复制即可使用</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">04</div>
+                    <h3>安全配置</h3>
+                    <p>保护隐私、节省成本、扩展生态</p>
+                </div>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">⏱️ 预计时长</div>
+                <p>完整学习约 30 分钟 · 建议边看边动手实践</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         PART 2: INTRO (Slides 4-8)
+         ======================================== -->
+
+    <!-- Slide 4: Understanding AI Agents -->
+    <section class="slide" data-slide="4">
+        <div class="slide-content">
+            <span class="label reveal delay-1">FOUNDATION · 基础概念</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                什么是 AI 智能体(Agent)?
+            </h2>
+            <p class="body-text reveal delay-2" style="margin-top: var(--element-gap); font-size: var(--h3-size);">
+                智能体是能够<span class="highlight">感知环境、自主决策并执行任务</span>的 AI 系统。<br>
+                与传统对话模型仅输出文本不同,智能体的核心在于<span class="highlight-pink">"执行"</span>——可拆解复杂指令、调用外部工具、操作软件系统,形成从理解到执行的完整闭环。
+            </p>
+            <div class="tips-box reveal delay-3">
+                <div class="tips-box-title">💡 核心差异</div>
+                <p>普通 AI = 只能"说" | AI 智能体 = 能"做" + 会"思考" + 可"学习"</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 5: Six Core Capabilities of AI Agents -->
+    <section class="slide" data-slide="5">
+        <div class="slide-content">
+            <span class="label reveal delay-1">CAPABILITIES · 核心能力</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                AI 智能体的六大核心能力
+            </h2>
+            <div class="card-grid reveal delay-3" style="grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));">
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🧠</div>
+                    <h3>推理 (Reasoning)</h3>
+                    <p>使用逻辑和可用信息得出结论、进行推断及解决问题。能分析数据、识别模式、基于证据做出明智决策</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">⚡</div>
+                    <h3>行动 (Action)</h3>
+                    <p>根据决策、计划或外部输入执行任务的能力。包括物理动作、发送消息、更新数据或触发其他流程</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-gold);">👁️</div>
+                    <h3>观察 (Observation)</h3>
+                    <p>通过感知收集环境信息,了解上下文并做出明智决策。涉及计算机视觉、自然语言处理或传感器数据分析</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">📋</div>
+                    <h3>规划 (Planning)</h3>
+                    <p>制定实现目标的战略计划。能确定必要步骤、评估潜在行动、预测未来状态并考虑潜在障碍</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">🤝</div>
+                    <h3>协作 (Collaboration)</h3>
+                    <p>与人类或其他 AI 智能体有效协作实现共同目标。需要沟通、协调以及理解和尊重他人观点的能力</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-green);">📈</div>
+                    <h3>自我完善 (Self-Improvement)</h3>
+                    <p>从经验中学习、根据反馈调整行为、随时间提升性能。涉及机器学习技术和优化算法</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 6: How AI Agents Work -->
+    <section class="slide" data-slide="6">
+        <div class="slide-content">
+            <span class="label reveal delay-1">ARCHITECTURE · 工作原理</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                AI 智能体的工作原理
+            </h2>
+            <div class="card-grid reveal delay-3">
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🎭</div>
+                    <h3>角色 (Role)</h3>
+                    <p>定义良好的角色让智能体保持一致的性格,以适合其分配角色的方式行事,随着获得经验而不断发展</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">💾</div>
+                    <h3>记忆 (Memory)</h3>
+                    <p>配备<strong>短期记忆</strong>(即时互动)、<strong>长期记忆</strong>(历史数据)、<strong>情景记忆</strong>(过去互动)和<strong>共识记忆</strong>(智能体间共享信息)</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-gold);">🔧</div>
+                    <h3>工具 (Tools)</h3>
+                    <p>可利用的函数或外部资源,用于与环境互动并增强功能。包括<strong>物理界面</strong>、<strong>图形界面</strong>和<strong>基于程序的界面</strong></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-green);">🤖</div>
+                    <h3>模型 (Model)</h3>
+                    <p><strong>大语言模型 (LLM)</strong> 是构建 AI 智能体的基础,充当智能体的"大脑",使其能够处理和生成语言、进行推理和行动</p>
+                </div>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">🎯 OpenClaw 的定位</div>
+                <p>OpenClaw 正是这一技术方向的代表性实现——开源、本地化、注重隐私的 AI 智能体框架</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 7: What is OpenClaw -->
+    <section class="slide" data-slide="7">
+        <div class="slide-content">
+            <span class="label reveal delay-1">INTRODUCTION · 认识 OpenClaw</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                什么是 OpenClaw？一句话定义
+            </h2>
+            <p class="body-text reveal delay-2" style="margin-top: var(--element-gap); font-size: var(--h3-size);">
+                <span class="highlight">开源的 AI Agent 框架</span>，让 AI 不只是聊天，而是能<span class="highlight-pink">真正执行任务</span>
+            </p>
+            <div class="card-grid reveal delay-3">
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🤖</div>
+                    <h3>AI Agent 框架</h3>
+                    <p>不是单纯的聊天机器人，而是能<strong>自主决策、执行多步骤任务</strong>的智能代理</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">🔓</div>
+                    <h3>完全开源</h3>
+                    <p>代码公开透明，社区驱动开发，你可以<strong>审计、修改、二次开发</strong></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-gold);">💻</div>
+                    <h3>本地运行</h3>
+                    <p>安装在你自己的电脑上，<strong>数据不出本机</strong>，隐私完全掌控</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🔗</div>
+                    <h3>连接一切</h3>
+                    <p>打通聊天平台（微信/Telegram）与 AI 大模型（GPT/Claude），<strong>桥接两个世界</strong></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 8: Compare -->
+    <section class="slide" data-slide="8">
+        <div class="slide-content">
+            <span class="label reveal delay-1">COMPARE · 核心区别</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                普通 AI 助手 vs OpenClaw Agent
+            </h2>
+            <div class="compare-grid reveal delay-3">
+                <div class="compare-col compare-col--left">
+                    <div class="compare-tag neon-glow-pink">❌ 普通 AI 助手</div>
+                    <h3 class="compare-title">只能对话</h3>
+                    <ul class="compare-list">
+                        <li>回答问题、生成文本</li>
+                        <li>无法访问你的数据</li>
+                        <li>无法执行实际操作</li>
+                        <li>每次对话需要重新描述</li>
+                        <li>只能处理单一任务</li>
+                        <li>依赖云端，隐私风险</li>
+                    </ul>
+                </div>
+                <div class="compare-divider">VS</div>
+                <div class="compare-col compare-col--right">
+                    <div class="compare-tag neon-glow-cyan">✅ OpenClaw Agent</div>
+                    <h3 class="compare-title">能执行任务</h3>
+                    <ul class="compare-list">
+                        <li>自动发邮件、管理日程</li>
+                        <li>读取本地文件、数据库</li>
+                        <li>操控智能家居、调用 API</li>
+                        <li>记住上下文，持续学习</li>
+                        <li>编排多步骤复杂工作流</li>
+                        <li>本地运行，数据不出门</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">🎯 核心差异</div>
+                <p>普通 AI 是"顾问"，只提供建议；OpenClaw 是"员工"，能真正帮你干活</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 9: Why OpenClaw is Hot -->
+    <section class="slide" data-slide="9">
+        <div class="slide-content">
+            <span class="label reveal delay-1">WHY HOT · 为什么 OpenClaw 会火</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                2025 年 AI Agent 爆发的三大推手
+            </h2>
+            <div class="card-grid reveal delay-3">
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🧠</div>
+                    <h3>大模型能力跃升</h3>
+                    <p><strong>GPT-4o / Claude 3.5 / DeepSeek V3</strong> 推理能力突破临界点<br>• 复杂指令理解准确率 >95%<br>• 多步骤任务规划能力成熟<br>• 工具调用（Function Calling）稳定可靠</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">💸</div>
+                    <h3>成本断崖式下降</h3>
+                    <p><strong>API 价格 2 年降了 100 倍</strong><br>• GPT-4 级别：$60 → $0.5 / 1M tokens<br>• 开源模型本地部署成本趋近于零<br>• 企业批量使用终于算得过账</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-gold);">🔧</div>
+                    <h3>基础设施成熟</h3>
+                    <p><strong>MCP 协议 + Function Calling + RAG</strong><br>• 标准化的工具调用协议<br>• 成熟的知识库检索增强<br>• 开源生态爆发（LangChain/AutoGPT）</p>
+                </div>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">📈 市场信号</div>
+                <p><span class="highlight">2024 年</span> AI Agent 相关投融资超 <span class="highlight-pink">$50 亿</span> · GitHub AI Agent 项目 Star 数增长 <span class="highlight">300%</span> · 企业采用率从 5% 飙升至 <span class="highlight-pink">35%</span></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 10: Compare with ChatGPT/DeepSeek/Gemini -->
+    <section class="slide" data-slide="10">
+        <div class="slide-content">
+            <span class="label reveal delay-1">VS · 对比主流 AI 产品</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                OpenClaw vs ChatGPT / DeepSeek / Gemini
+            </h2>
+            <div class="reveal delay-3" style="overflow-x: auto; margin-top: var(--content-gap);">
+                <table style="width: 100%; border-collapse: collapse; font-size: var(--small-size);">
+                    <thead>
+                        <tr style="border-bottom: 2px solid var(--accent-cyan);">
+                            <th style="padding: 0.75em; text-align: left; color: var(--text-muted);">能力维度</th>
+                            <th style="padding: 0.75em; text-align: center;">ChatGPT</th>
+                            <th style="padding: 0.75em; text-align: center;">DeepSeek</th>
+                            <th style="padding: 0.75em; text-align: center;">Gemini</th>
+                            <th style="padding: 0.75em; text-align: center; color: var(--accent-cyan);">OpenClaw</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 0.6em;">🧠 AI 对话能力</td>
+                            <td style="padding: 0.6em; text-align: center;">⭐⭐⭐⭐⭐</td>
+                            <td style="padding: 0.6em; text-align: center;">⭐⭐⭐⭐</td>
+                            <td style="padding: 0.6em; text-align: center;">⭐⭐⭐⭐⭐</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-cyan);">⭐⭐⭐⭐⭐ <small>(可切换模型)</small></td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 0.6em;">🔧 执行外部任务</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌ 仅插件</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌ 不支持</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌ 仅插件</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-cyan);">✅ 100+ Skills</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 0.6em;">📁 访问本地文件</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-cyan);">✅ 完全支持</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 0.6em;">🔒 数据隐私</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-gold);">⚠️ 云端处理</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-gold);">⚠️ 云端处理</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-gold);">⚠️ 云端处理</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-cyan);">✅ 本地运行</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 0.6em;">🔄 自动化工作流</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-cyan);">✅ 定时/触发器</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <td style="padding: 0.6em;">💰 成本控制</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-gold);">$20/月 订阅</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-green);">免费/按量</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-gold);">$20/月 订阅</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-cyan);">按需选模型</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 0.6em;">🔓 开源可控</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌ 闭源</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-green);">✅ 模型开源</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-pink);">❌ 闭源</td>
+                            <td style="padding: 0.6em; text-align: center; color: var(--accent-cyan);">✅ 完全开源</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">💡 定位差异</div>
+                <p><span class="highlight">ChatGPT/DeepSeek/Gemini</span> = 超强大脑（对话+生成）→ <span class="highlight-pink">OpenClaw</span> = 大脑 + 手脚（对话+执行+自动化）</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 11: Innovation Points -->
+    <section class="slide" data-slide="11">
+        <div class="slide-content">
+            <span class="label reveal delay-1">INNOVATION · 核心创新点</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                OpenClaw 的 5 大技术创新
+            </h2>
+            <div class="card-grid reveal delay-3">
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🔌</div>
+                    <h3>MCP 协议原生支持</h3>
+                    <p>首个完整实现 <strong>Model Context Protocol</strong> 的开源框架<br>• 标准化工具调用接口<br>• 跨模型兼容（GPT/Claude/开源）<br>• 插件即插即用，零适配成本</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">🧩</div>
+                    <h3>模型路由引擎</h3>
+                    <p>智能判断任务复杂度，<strong>自动选择最优模型</strong><br>• 简单任务 → 低成本模型<br>• 复杂推理 → 强模型<br>• 成本降低 60%，效果不打折</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-gold);">⚡</div>
+                    <h3>事件驱动架构</h3>
+                    <p>不只是对话，更是<strong>自动化工作流引擎</strong><br>• 定时任务（每天 7 点发简报）<br>• 事件触发（收到邮件就处理）<br>• 条件分支（如果…就…）</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🔐</div>
+                    <h3>隐私优先设计</h3>
+                    <p><strong>数据本地处理</strong>，敏感信息不出门<br>• 网关只监听 localhost<br>• API Key 本地加密存储<br>• 支持私有化部署</p>
+                </div>
+            </div>
+            <div class="two-col reveal delay-4">
+                <div class="tips-box">
+                    <div class="tips-box-title">🌟 第五大创新：Skills 生态</div>
+                    <p>开放的技能市场，<strong>社区贡献 + 官方维护</strong>，像 npm 一样安装：<code>openclaw skills install gmail-manager</code></p>
+                </div>
+                <div class="warning-box">
+                    <div class="warning-box-title">🆚 与其他 Agent 框架对比</div>
+                    <p><strong>vs AutoGPT</strong>: 更稳定、生产可用 · <strong>vs LangChain</strong>: 更简单、开箱即用 · <strong>vs Dify</strong>: 更轻量、本地优先</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 9: Architecture -->
+    <section class="slide" data-slide="9">
+        <div class="slide-content">
+            <span class="label reveal delay-1">ARCHITECTURE · 技术架构</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                三层结构：入口 → 网关 → 能力
+            </h2>
+            <div class="arch-diagram reveal delay-3">
+                <div class="arch-box arch-box--input">
+                    <div class="arch-box-icon">💬</div>
+                    <div class="arch-box-title">聊天入口</div>
+                    <div class="arch-box-sub">微信 / Telegram<br>Discord / WhatsApp</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-box arch-box--core">
+                    <div class="arch-box-icon">⚡</div>
+                    <div class="arch-box-title">OpenClaw 网关</div>
+                    <div class="arch-box-sub">指令解析 · 任务编排<br>技能调度 · 状态管理</div>
+                </div>
+                <div class="arch-arrow">→</div>
+                <div class="arch-box arch-box--output">
+                    <div class="arch-box-icon">🧠</div>
+                    <div class="arch-box-title">AI + Skills</div>
+                    <div class="arch-box-sub">GPT / Claude 模型<br>100+ 执行技能</div>
+                </div>
+            </div>
+            <div class="two-col reveal delay-4">
+                <div class="card">
+                    <h3>🔄 工作流程</h3>
+                    <p>1. 你在聊天软件发送指令<br>2. OpenClaw 解析意图并规划步骤<br>3. 调用 AI 模型理解 + Skills 执行<br>4. 结果返回到聊天窗口</p>
+                </div>
+                <div class="card">
+                    <h3>💡 设计优势</h3>
+                    <p>• 模型可切换（省钱 + 灵活）<br>• 技能可扩展（社区生态）<br>• 入口可多选（跨平台）<br>• 本地部署（隐私安全）</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 10: Big Number - Skills -->
+    <section class="slide" data-slide="10">
+        <div class="slide-content">
+            <div class="big-number-layout">
+                <span class="label reveal delay-1">ECOSYSTEM · 技能生态</span>
+                <hr class="rule reveal delay-1">
+                <div class="reveal delay-2">
+                    <div class="big-number">
+                        <span class="big-number-value">100</span><span class="big-number-unit">+</span>
+                    </div>
+                    <div class="big-number-label">内置技能（Skills）覆盖主流场景</div>
+                </div>
+                <div class="stats-row reveal delay-3">
+                    <div class="stat-item">
+                        <div class="stat-value">📁 15+</div>
+                        <div class="stat-label">文件管理</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">📧 12+</div>
+                        <div class="stat-label">邮件处理</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">📅 10+</div>
+                        <div class="stat-label">日程日历</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">🌐 20+</div>
+                        <div class="stat-label">网页自动化</div>
+                    </div>
+                </div>
+                <ul class="compact-list reveal delay-4">
+                    <li>数据库读写（MySQL/PostgreSQL）</li>
+                    <li>智能家居控制（HomeAssistant）</li>
+                    <li>社交媒体发布（Twitter/微博）</li>
+                    <li>云存储同步（S3/OSS）</li>
+                    <li>OCR 文字识别</li>
+                    <li>语音转文字</li>
+                    <li>图片生成与处理</li>
+                    <li>代码执行沙箱</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         PART 3: INSTALLATION (Slides 11-14)
+         ======================================== -->
+
+    <!-- Slide 11: Prerequisites -->
+    <section class="slide" data-slide="11">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SETUP · 安装前准备</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                确认你的环境满足要求
+            </h2>
+            <div class="card-grid reveal delay-3">
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🖥️</div>
+                    <h3>操作系统</h3>
+                    <p><strong>macOS 12+</strong> / <strong>Ubuntu 20.04+</strong> / <strong>Windows 11 (WSL2)</strong><br><span style="color: var(--text-muted);">推荐 macOS 或 Linux，Windows 需先安装 WSL2</span></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">⚙️</div>
+                    <h3>Node.js 运行时</h3>
+                    <p><strong>版本 22.0 或更高</strong><br><span style="color: var(--text-muted);">推荐使用 nvm 管理版本：<code>nvm install 22</code></span></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-gold);">💾</div>
+                    <h3>硬件配置</h3>
+                    <p><strong>内存 ≥ 2GB 可用</strong><br><strong>磁盘 ≥ 500MB 空间</strong><br><span style="color: var(--text-muted);">运行时内存占用约 200-500MB</span></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🔑</div>
+                    <h3>API Key</h3>
+                    <p><strong>至少一个 AI 模型的 Key</strong><br><span style="color: var(--text-muted);">OpenAI / Anthropic / 国产模型均可</span></p>
+                </div>
+            </div>
+            <div class="code-block reveal delay-4">
+                <span class="comment"># 检查 Node.js 版本</span><br>
+                <span class="prompt">$</span> node --version<br>
+                <span class="output">v22.1.0</span>  <span class="comment"># 需要 ≥ 22.0</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 12: One-click Install -->
+    <section class="slide" data-slide="12">
+        <div class="slide-content">
+            <span class="label reveal delay-1">INSTALL · 一键安装</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                复制粘贴一行命令，等待完成
+            </h2>
+            <div class="code-block reveal delay-3">
+                <span class="comment"># 方式一：官方脚本（推荐）</span><br>
+                <span class="prompt">$</span> curl -fsSL https://openclaw.ai/install.sh | bash<br><br>
+                <span class="comment"># 方式二：npm 全局安装</span><br>
+                <span class="prompt">$</span> npm install -g @openclaw/cli<br><br>
+                <span class="comment"># 方式三：从源码构建（开发者）</span><br>
+                <span class="prompt">$</span> git clone https://github.com/openclaw/openclaw.git<br>
+                <span class="prompt">$</span> cd openclaw && npm install && npm run build
+            </div>
+            <div class="two-col reveal delay-4">
+                <div class="tips-box">
+                    <div class="tips-box-title">💡 安装过程说明</div>
+                    <p>脚本会自动：检测系统环境 → 下载依赖 → 安装 CLI → 创建配置目录</p>
+                </div>
+                <div class="warning-box">
+                    <div class="warning-box-title">⚠️ 网络问题？</div>
+                    <p>国内用户如遇下载慢，可设置 npm 镜像：<br><code>npm config set registry https://registry.npmmirror.com</code></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 13: Configuration Steps -->
+    <section class="slide" data-slide="13">
+        <div class="slide-content">
+            <span class="label reveal delay-1">CONFIG · 首次配置向导</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                4 步完成初始化配置
+            </h2>
+            <div class="process-steps reveal delay-3">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div class="step-title">选择 AI 模型</div>
+                    <div class="step-desc">GPT-4o / Claude 3.5 / 通义千问 / 文心一言</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div class="step-title">填写 API Key</div>
+                    <div class="step-desc">从模型官网获取，加密存储在本地</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div class="step-title">设置工作目录</div>
+                    <div class="step-desc">Agent 可访问的文件范围，建议独立目录</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div class="step-title">连接聊天平台</div>
+                    <div class="step-desc">Telegram Bot / Discord / 微信（可选）</div>
+                </div>
+            </div>
+            <div class="code-block reveal delay-4">
+                <span class="comment"># 启动配置向导</span><br>
+                <span class="prompt">$</span> openclaw init<br><br>
+                <span class="output">? 选择默认 AI 模型:</span> <span class="highlight">GPT-4o</span><br>
+                <span class="output">? 输入 OpenAI API Key:</span> <span class="highlight">sk-xxxx****xxxx</span><br>
+                <span class="output">? 设置工作目录:</span> <span class="highlight">~/openclaw-workspace</span><br>
+                <span class="output">? 连接聊天平台:</span> <span class="highlight">Telegram</span><br>
+                <span class="success">✓ 配置完成！运行 openclaw start 启动服务</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 14: Verify Installation -->
+    <section class="slide" data-slide="14">
+        <div class="slide-content">
+            <span class="label reveal delay-1">VERIFY · 验证安装</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                三条命令确认一切正常
+            </h2>
+            <div class="code-block reveal delay-3">
+                <span class="comment"># 1. 健康检查 - 验证环境和配置</span><br>
+                <span class="prompt">$</span> openclaw doctor<br>
+                <span class="success">✓ Node.js 22.1.0</span><br>
+                <span class="success">✓ OpenClaw CLI 1.2.0</span><br>
+                <span class="success">✓ API Key: OpenAI (configured)</span><br>
+                <span class="success">✓ Work directory: ~/openclaw-workspace</span><br>
+                <span class="success">✓ All checks passed!</span><br><br>
+                <span class="comment"># 2. 启动服务</span><br>
+                <span class="prompt">$</span> openclaw start<br>
+                <span class="output">🚀 OpenClaw server running at http://localhost:3000</span><br>
+                <span class="output">📡 Telegram bot connected: @YourBotName</span><br><br>
+                <span class="comment"># 3. 打开控制面板</span><br>
+                <span class="prompt">$</span> openclaw dashboard<br>
+                <span class="output">🌐 Opening http://localhost:3000 in browser...</span>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">🎉 安装成功！</div>
+                <p>现在你可以在 Telegram 给机器人发消息测试，或访问 <span class="highlight">localhost:3000</span> 查看控制面板</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         PART 4: 8 SCENARIOS (Slides 15-22)
+         详细展示业务痛点 → OpenClaw 方案 → 量化效果
+         ======================================== -->
+
+    <!-- Slide 15: Email Manager -->
+    <section class="slide" data-slide="15">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SCENARIO 01 · 跨境电商客服邮件处理</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                📧 从日处理 200 封到 5 分钟搞定
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="warning-box" style="margin-bottom: var(--element-gap);">
+                        <div class="warning-box-title">😫 原有痛点</div>
+                        <p>• 客服团队 3 人，日均处理 200+ 封询价/物流/退换货邮件<br>• 重复回答相同问题，人均日耗 4 小时<br>• 多语言（英/德/法）翻译耗时，响应慢<br>• 紧急订单问题经常被淹没，客户投诉多</p>
+                    </div>
+                    <div class="code-block" style="font-size: calc(var(--small-size) * 0.95);">
+                        <span class="comment"># OpenClaw 自动化配置</span><br>
+                        <span class="prompt">$</span> openclaw workflow create email-support<br><br>
+                        <span class="output">触发器: 新邮件到达</span><br>
+                        <span class="output">步骤1: 语言检测 + 自动翻译为中文</span><br>
+                        <span class="output">步骤2: 意图分类（询价/物流/退换/投诉）</span><br>
+                        <span class="output">步骤3: 匹配知识库，草拟回复</span><br>
+                        <span class="output">步骤4: 紧急邮件 → Telegram 即时推送</span><br>
+                        <span class="output">步骤5: 普通邮件 → 队列等待审核发送</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="tips-box" style="margin-bottom: var(--element-gap);">
+                        <div class="tips-box-title">🚀 接入后效果</div>
+                        <p>• <span class="highlight">80% 邮件</span> 自动生成回复，人工仅需审核<br>• <span class="highlight-pink">响应时间</span> 从 4 小时 → 15 分钟<br>• <span class="highlight">客服人力</span> 从 3 人 → 1 人（节省 2 人/月）<br>• 紧急问题 <span class="highlight-pink">0 遗漏</span>，客户满意度 +28%</p>
+                    </div>
+                    <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">💰 省 2.4万/月</div>
+                            <div class="stat-label">人力成本</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">⏱️ 省 10h/天</div>
+                            <div class="stat-label">处理时间</div>
+                        </div>
+                    </div>
+                    <div class="scenario-example" style="margin-top: var(--element-gap);">
+                        <div class="scenario-example-label">💬 实际指令示例</div>
+                        <p>"把今天所有询价邮件草拟报价回复，用产品目录里的最新价格，加上我们的优惠政策"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 16: Calendar -->
+    <section class="slide" data-slide="16">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SCENARIO 02 · 销售团队会议协调</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                📅 销售约客户从 30 分钟到 30 秒
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="warning-box" style="margin-bottom: var(--element-gap);">
+                        <div class="warning-box-title">😫 原有痛点</div>
+                        <p>• 销售团队 8 人，每人日均约 3-5 个客户会议<br>• 协调时间平均耗时 30 分钟/次（微信来回确认）<br>• 跨时区客户（欧美）经常搞错时间<br>• 会议室冲突、行程撞车频繁发生<br>• 行政助理 1 人专职协调日程</p>
+                    </div>
+                    <div class="code-block" style="font-size: calc(var(--small-size) * 0.95);">
+                        <span class="comment"># 销售日程自动化流程</span><br>
+                        <span class="prompt">$</span> openclaw workflow create sales-meeting<br><br>
+                        <span class="output">输入: "帮我约王总下周的产品演示会议"</span><br>
+                        <span class="output">→ 读取我的日历空闲时段</span><br>
+                        <span class="output">→ 查询王总邮箱日历（已授权）</span><br>
+                        <span class="output">→ 找出 3 个共同空闲时间</span><br>
+                        <span class="output">→ 生成邀请邮件（含 Zoom 链接）</span><br>
+                        <span class="output">→ 发送并等待确认</span><br>
+                        <span class="output">→ 确认后自动加入双方日历</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="tips-box" style="margin-bottom: var(--element-gap);">
+                        <div class="tips-box-title">🚀 接入后效果</div>
+                        <p>• 会议协调 <span class="highlight">从 30 分钟 → 30 秒</span>（一句话搞定）<br>• <span class="highlight-pink">行政助理</span> 从日程协调解放，转做高价值工作<br>• 时区自动转换，<span class="highlight">0 次</span> 搞错时间<br>• 销售每人每天 <span class="highlight-pink">多拜访 2 个客户</span></p>
+                    </div>
+                    <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">📈 +40%</div>
+                            <div class="stat-label">销售拜访量</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">💰 省 1.2万/月</div>
+                            <div class="stat-label">行政成本</div>
+                        </div>
+                    </div>
+                    <div class="scenario-example" style="margin-top: var(--element-gap);">
+                        <div class="scenario-example-label">💬 实际指令示例</div>
+                        <p>"帮我约北京的张总和上海的李总一起开个三方视频会，找下周大家都有空的时间，地点用腾讯会议"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 17: Content Creation -->
+    <section class="slide" data-slide="17">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SCENARIO 03 · 自媒体账号矩阵运营</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                ✍️ 1 人运营 5 个账号，日更不断
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="warning-box" style="margin-bottom: var(--element-gap);">
+                        <div class="warning-box-title">😫 原有痛点</div>
+                        <p>• 个人 IP 博主，运营抖音/小红书/公众号/微博/Twitter<br>• 每天选题 1h + 写作 3h + 排版发布 1h = 5 小时<br>• 各平台调性不同，同一内容需要 5 次改写<br>• 追热点慢，经常错过最佳发布时间<br>• 周末也要更新，没有休息</p>
+                    </div>
+                    <div class="code-block" style="font-size: calc(var(--small-size) * 0.95);">
+                        <span class="comment"># 内容矩阵自动化配置</span><br>
+                        <span class="output">workflow: content-matrix</span><br>
+                        <span class="output">triggers:</span><br>
+                        <span class="output">  - rss: [36kr, 虎嗅, techcrunch]</span><br>
+                        <span class="output">  - keywords: [AI, 创业, 效率]</span><br>
+                        <span class="output">actions:</span><br>
+                        <span class="output">  - generate: 基于热点生成观点文</span><br>
+                        <span class="output">  - adapt: 改写为5平台版本</span><br>
+                        <span class="output">  - schedule: 各平台最佳时间发布</span><br>
+                        <span class="output">  - notify: 发布后推送 Telegram 确认</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="tips-box" style="margin-bottom: var(--element-gap);">
+                        <div class="tips-box-title">🚀 接入后效果</div>
+                        <p>• 每日内容产出时间 <span class="highlight">从 5 小时 → 1 小时</span>（审核修改）<br>• 5 平台 <span class="highlight-pink">自动适配</span>（小红书 emoji 风/微博话题/公众号长文）<br>• 热点 <span class="highlight">30 分钟内</span> 出稿，抢占流量<br>• <span class="highlight-pink">周末自动发布</span>，实现真正的躺赚</p>
+                    </div>
+                    <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">⏱️ 省 4h/天</div>
+                            <div class="stat-label">内容生产</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">📈 +150%</div>
+                            <div class="stat-label">月发布量</div>
+                        </div>
+                    </div>
+                    <div class="scenario-example" style="margin-top: var(--element-gap);">
+                        <div class="scenario-example-label">💬 实际指令示例</div>
+                        <p>"刚刚 OpenAI 发布了 GPT-5，帮我写一篇分析文章，生成 5 个平台的版本，小红书版本加上合适的 emoji 和话题标签"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 18: Daily Briefing -->
+    <section class="slide" data-slide="18">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SCENARIO 04 · 管理层每日经营简报</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                📊 CEO 早餐前收到全公司数据
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="warning-box" style="margin-bottom: var(--element-gap);">
+                        <div class="warning-box-title">😫 原有痛点</div>
+                        <p>• 数据分散：销售在 CRM、财务在 ERP、运营在飞书<br>• 助理每天早上手工汇总，耗时 1.5 小时<br>• 数据时效性差，看到的是"昨天的昨天"<br>• 格式不统一，阅读体验差<br>• 周末/节假日无人值班，信息断档</p>
+                    </div>
+                    <div class="code-block" style="font-size: calc(var(--small-size) * 0.95);">
+                        <span class="comment"># CEO 简报自动化配置</span><br>
+                        <span class="output">schedule: 每天 07:00</span><br>
+                        <span class="output">data_sources:</span><br>
+                        <span class="output">  - crm: 昨日签约/跟进/丢单</span><br>
+                        <span class="output">  - erp: 回款/支出/现金流</span><br>
+                        <span class="output">  - bi: GMV/DAU/转化率</span><br>
+                        <span class="output">  - calendar: 今日重要会议</span><br>
+                        <span class="output">  - email: 未处理紧急邮件</span><br>
+                        <span class="output">output: Markdown 简报 → 微信/邮件推送</span><br>
+                        <span class="output">ai_analysis: 异常指标预警 + 建议</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="tips-box" style="margin-bottom: var(--element-gap);">
+                        <div class="tips-box-title">🚀 接入后效果</div>
+                        <p>• 每天 7:00 准时收到简报，<span class="highlight">包含 AI 分析建议</span><br>• 助理 <span class="highlight-pink">省去 1.5 小时/天</span> 汇总工作<br>• 数据实时，<span class="highlight">异常指标自动标红预警</span><br>• 周末节假日 <span class="highlight-pink">照常推送</span>，信息不断档</p>
+                    </div>
+                    <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">⏱️ 省 1.5h/天</div>
+                            <div class="stat-label">人工汇总</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">📅 365天</div>
+                            <div class="stat-label">全年无休</div>
+                        </div>
+                    </div>
+                    <div class="scenario-example" style="margin-top: var(--element-gap);">
+                        <div class="scenario-example-label">💬 实际指令示例</div>
+                        <p>"从今天开始，每天早上 7 点给我发经营简报，如果 GMV 环比下降超过 10% 或者有超过 50 万的回款到账，额外用微信提醒我"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 19: Customer Service -->
+    <section class="slide" data-slide="19">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SCENARIO 05 · 电商售后工单处理</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                🎧 售后从 48 小时到 10 分钟解决
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="warning-box" style="margin-bottom: var(--element-gap);">
+                        <div class="warning-box-title">😫 原有痛点</div>
+                        <p>• 日均 500+ 售后工单（退货/换货/投诉/咨询）<br>• 客服 5 人轮班，平均处理时效 48 小时<br>• 重复问题占 70%（退货流程/物流查询/优惠券）<br>• 夜间无人值班，客户等待焦虑<br>• 复杂问题需要跨部门协调，流转慢</p>
+                    </div>
+                    <div class="code-block" style="font-size: calc(var(--small-size) * 0.95);">
+                        <span class="comment"># 售后工单自动处理流程</span><br>
+                        <span class="output">trigger: 新工单创建</span><br>
+                        <span class="output">step1: AI 分类（退货/换货/投诉/咨询）</span><br>
+                        <span class="output">step2: 匹配知识库，生成解决方案</span><br>
+                        <span class="output">step3:</span><br>
+                        <span class="output">  - 简单问题 → 自动回复 + 关闭</span><br>
+                        <span class="output">  - 需操作 → 生成操作链接发送</span><br>
+                        <span class="output">  - 复杂问题 → 转人工 + 背景摘要</span><br>
+                        <span class="output">step4: 24h 后自动跟进满意度</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="tips-box" style="margin-bottom: var(--element-gap);">
+                        <div class="tips-box-title">🚀 接入后效果</div>
+                        <p>• <span class="highlight">70% 工单自动解决</span>，无需人工介入<br>• 平均处理时效 <span class="highlight-pink">从 48 小时 → 10 分钟</span><br>• 客服团队 <span class="highlight">从 5 人 → 2 人</span>（专注复杂问题）<br>• <span class="highlight-pink">7×24 小时</span> 响应，夜间也能即时处理</p>
+                    </div>
+                    <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">💰 省 3.6万/月</div>
+                            <div class="stat-label">人力成本</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">⭐ +35%</div>
+                            <div class="stat-label">满意度提升</div>
+                        </div>
+                    </div>
+                    <div class="scenario-example" style="margin-top: var(--element-gap);">
+                        <div class="scenario-example-label">💬 实际指令示例</div>
+                        <p>"分析上周所有差评工单的原因，生成改进建议报告，并把物流延迟类问题自动转发给物流部门"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 20: HR Recruitment -->
+    <section class="slide" data-slide="20">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SCENARIO 06 · HR 招聘简历筛选</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                👥 从 200 份简历中 5 分钟筛出 Top 10
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="warning-box" style="margin-bottom: var(--element-gap);">
+                        <div class="warning-box-title">😫 原有痛点</div>
+                        <p>• 热门岗位日收 200+ 简历，HR 筛选耗时 4 小时/天<br>• 简历格式五花八门（PDF/Word/图片），信息提取累<br>• 主观判断不一致，容易错过优秀候选人<br>• 初筛后还要手动录入招聘系统<br>• 面试安排来回沟通，协调成本高</p>
+                    </div>
+                    <div class="code-block" style="font-size: calc(var(--small-size) * 0.95);">
+                        <span class="comment"># 招聘自动化流程</span><br>
+                        <span class="output">trigger: 新简历邮件到达</span><br>
+                        <span class="output">step1: OCR/解析提取结构化信息</span><br>
+                        <span class="output">step2: 匹配 JD 要求，多维度打分</span><br>
+                        <span class="output">  - 学历匹配度 / 经验年限</span><br>
+                        <span class="output">  - 技能关键词 / 项目经历</span><br>
+                        <span class="output">  - 稳定性 / 薪资匹配</span><br>
+                        <span class="output">step3: 自动录入招聘系统（API）</span><br>
+                        <span class="output">step4: Top 候选人 → 自动发面试邀请</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="tips-box" style="margin-bottom: var(--element-gap);">
+                        <div class="tips-box-title">🚀 接入后效果</div>
+                        <p>• 简历筛选 <span class="highlight">从 4 小时 → 5 分钟</span>（自动打分排序）<br>• <span class="highlight-pink">结构化数据</span> 自动入库，无需手工录入<br>• 筛选标准统一，<span class="highlight">优秀候选人 0 遗漏</span><br>• 面试邀请 <span class="highlight-pink">自动发送</span>，候选人体验提升</p>
+                    </div>
+                    <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">⏱️ 省 4h/天</div>
+                            <div class="stat-label">筛选时间</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">📈 +50%</div>
+                            <div class="stat-label">到面率提升</div>
+                        </div>
+                    </div>
+                    <div class="scenario-example" style="margin-top: var(--element-gap);">
+                        <div class="scenario-example-label">💬 实际指令示例</div>
+                        <p>"筛选这批简历，要求 3 年以上 Python 经验，有大厂背景优先，选出前 10 名并说明理由，发面试邀请约下周"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 21: Meeting Notes -->
+    <section class="slide" data-slide="21">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SCENARIO 07 · 产品团队会议纪要</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                📝 1 小时会议，2 分钟出纪要
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="warning-box" style="margin-bottom: var(--element-gap);">
+                        <div class="warning-box-title">😫 原有痛点</div>
+                        <p>• 产品团队每周 5+ 个会议，每次 1-2 小时<br>• 会后写纪要 30-60 分钟，还经常拖延<br>• 待办事项口头分配，过后就忘<br>• 纪要格式不统一，后续回溯困难<br>• 跨部门会议信息同步不及时</p>
+                    </div>
+                    <div class="code-block" style="font-size: calc(var(--small-size) * 0.95);">
+                        <span class="comment"># 会议纪要自动化流程</span><br>
+                        <span class="output">input: 飞书会议录音（自动获取）</span><br>
+                        <span class="output">step1: 语音转文字 + 说话人识别</span><br>
+                        <span class="output">step2: AI 提取结构化纪要</span><br>
+                        <span class="output">  - 会议主题 / 参会人</span><br>
+                        <span class="output">  - 讨论要点（按议题）</span><br>
+                        <span class="output">  - 决议结论</span><br>
+                        <span class="output">  - 待办事项（人+事+deadline）</span><br>
+                        <span class="output">step3: 待办 → 自动创建飞书任务</span><br>
+                        <span class="output">step4: 纪要 → 发送到会议群</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="tips-box" style="margin-bottom: var(--element-gap);">
+                        <div class="tips-box-title">🚀 接入后效果</div>
+                        <p>• 会后 <span class="highlight">2 分钟内</span> 纪要发到群里（无需人工整理）<br>• 待办事项 <span class="highlight-pink">自动创建任务卡片</span>，不会遗忘<br>• 团队每周 <span class="highlight">节省 3+ 小时</span> 纪要时间<br>• 纪要格式 <span class="highlight-pink">标准化</span>，便于归档搜索</p>
+                    </div>
+                    <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">⏱️ 省 3h/周</div>
+                            <div class="stat-label">纪要时间</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">✅ 100%</div>
+                            <div class="stat-label">待办追踪率</div>
+                        </div>
+                    </div>
+                    <div class="scenario-example" style="margin-top: var(--element-gap);">
+                        <div class="scenario-example-label">💬 实际指令示例</div>
+                        <p>"处理刚才产品评审会的录音，生成纪要，把所有待办按负责人分组，创建飞书任务并 @对应的人"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 22: Finance -->
+    <section class="slide" data-slide="22">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SCENARIO 08 · 财务报销单据处理</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                🧾 发票拍照即入账，月结从 3 天到 3 小时
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="warning-box" style="margin-bottom: var(--element-gap);">
+                        <div class="warning-box-title">😫 原有痛点</div>
+                        <p>• 每月 300+ 张报销单据（发票/收据/行程单）<br>• 财务手工录入，每张 3-5 分钟，月末加班 3 天<br>• 信息录错率 5%，需要反复核对<br>• 分类标准不一，后续统计分析困难<br>• 票据原件扫描归档，额外耗时</p>
+                    </div>
+                    <div class="code-block" style="font-size: calc(var(--small-size) * 0.95);">
+                        <span class="comment"># 票据自动化处理流程</span><br>
+                        <span class="output">input: 员工微信发送发票照片</span><br>
+                        <span class="output">step1: OCR 识别发票信息</span><br>
+                        <span class="output">  - 发票号/日期/金额/税额</span><br>
+                        <span class="output">  - 购买方/销售方</span><br>
+                        <span class="output">  - 商品明细</span><br>
+                        <span class="output">step2: AI 自动分类（差旅/餐饮/办公/...）</span><br>
+                        <span class="output">step3: 校验发票真伪（税务接口）</span><br>
+                        <span class="output">step4: 录入财务系统 + 原件归档</span><br>
+                        <span class="output">step5: 生成月度费用报表</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="tips-box" style="margin-bottom: var(--element-gap);">
+                        <div class="tips-box-title">🚀 接入后效果</div>
+                        <p>• 单张发票处理 <span class="highlight">从 5 分钟 → 10 秒</span><br>• 月结时间 <span class="highlight-pink">从 3 天 → 3 小时</span><br>• 录入准确率 <span class="highlight">从 95% → 99.5%</span><br>• 自动分类 + 归档，<span class="highlight-pink">财务专注分析</span></p>
+                    </div>
+                    <div class="stats-row" style="grid-template-columns: repeat(2, 1fr);">
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">⏱️ 省 3天/月</div>
+                            <div class="stat-label">月结时间</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" style="font-size: var(--h3-size);">🎯 99.5%</div>
+                            <div class="stat-label">录入准确率</div>
+                        </div>
+                    </div>
+                    <div class="scenario-example" style="margin-top: var(--element-gap);">
+                        <div class="scenario-example-label">💬 实际指令示例</div>
+                        <p>"识别这 10 张发票，录入系统，分类为市场部 Q1 费用，生成费用汇总表发给我"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         PART 4.5: INDUSTRY APPLICATIONS (Slides 23-25)
+         ======================================== -->
+
+    <!-- Slide 23: Industry Overview -->
+    <section class="slide" data-slide="23">
+        <div class="slide-content">
+            <span class="label reveal delay-1">INDUSTRY · 行业落地全景</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                AI Agent 已在这些行业规模化应用
+            </h2>
+            <div class="card-grid-4 reveal delay-3">
+                <div class="card">
+                    <div class="card-icon">🛒</div>
+                    <h3>电商零售</h3>
+                    <p><strong>智能客服</strong>处理 80% 咨询<br><strong>订单追踪</strong>自动通知<br><strong>库存预警</strong>智能补货</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏦</div>
+                    <h3>金融服务</h3>
+                    <p><strong>风控分析</strong>实时预警<br><strong>投研报告</strong>自动生成<br><strong>合规审查</strong>7×24小时</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏥</div>
+                    <h3>医疗健康</h3>
+                    <p><strong>病历整理</strong>结构化归档<br><strong>预约管理</strong>智能排号<br><strong>用药提醒</strong>个性化推送</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎓</div>
+                    <h3>教育培训</h3>
+                    <p><strong>个性化学习</strong>路径规划<br><strong>作业批改</strong>即时反馈<br><strong>答疑助手</strong>24小时在线</p>
+                </div>
+            </div>
+            <div class="card-grid-4 reveal delay-4">
+                <div class="card">
+                    <div class="card-icon">⚖️</div>
+                    <h3>法律服务</h3>
+                    <p><strong>合同审查</strong>风险标注<br><strong>案例检索</strong>智能匹配<br><strong>文书生成</strong>模板填充</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏠</div>
+                    <h3>房产中介</h3>
+                    <p><strong>房源匹配</strong>精准推荐<br><strong>客户跟进</strong>自动提醒<br><strong>市场分析</strong>数据报告</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">👥</div>
+                    <h3>人力资源</h3>
+                    <p><strong>简历筛选</strong>智能打分<br><strong>面试安排</strong>自动协调<br><strong>入职流程</strong>一键启动</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📱</div>
+                    <h3>自媒体</h3>
+                    <p><strong>热点追踪</strong>实时监控<br><strong>内容生成</strong>多平台适配<br><strong>数据分析</strong>优化建议</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 24: Real Cases -->
+    <section class="slide" data-slide="24">
+        <div class="slide-content">
+            <span class="label reveal delay-1">CASES · 真实落地案例</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                这些企业已经在用 AI Agent
+            </h2>
+            <div class="two-col reveal delay-3">
+                <div>
+                    <div class="card" style="margin-bottom: var(--element-gap);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5em;">
+                            <h3>🛍️ 某跨境电商（年 GMV 50亿+）</h3>
+                            <span class="highlight" style="font-size: var(--small-size);">客服场景</span>
+                        </div>
+                        <p style="font-size: var(--small-size); color: var(--text-secondary); margin-bottom: 0.5em;">
+                            部署 AI Agent 处理多语言客户咨询，自动回复订单状态、退换货政策、物流查询
+                        </p>
+                        <div style="display: flex; gap: 1em; font-size: var(--small-size);">
+                            <span class="highlight-pink">📉 客服人力 -60%</span>
+                            <span class="highlight">⏱️ 响应时间 <3秒</span>
+                            <span style="color: var(--accent-gold);">😊 满意度 92%</span>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-bottom: var(--element-gap);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5em;">
+                            <h3>🏢 某头部律所（500+ 律师）</h3>
+                            <span class="highlight" style="font-size: var(--small-size);">合同审查</span>
+                        </div>
+                        <p style="font-size: var(--small-size); color: var(--text-secondary); margin-bottom: 0.5em;">
+                            AI Agent 预审商业合同，标注风险条款、缺失条款、不利条款，律师复核效率大幅提升
+                        </p>
+                        <div style="display: flex; gap: 1em; font-size: var(--small-size);">
+                            <span class="highlight-pink">📄 日处理 200+ 份</span>
+                            <span class="highlight">⏱️ 审查提速 5x</span>
+                            <span style="color: var(--accent-gold);">🎯 准确率 95%</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5em;">
+                            <h3>🏦 某城商银行（资产 3000亿+）</h3>
+                            <span class="highlight" style="font-size: var(--small-size);">投研报告</span>
+                        </div>
+                        <p style="font-size: var(--small-size); color: var(--text-secondary); margin-bottom: 0.5em;">
+                            每日自动生成行业研报、个股分析、宏观经济简报，投研团队专注深度研究
+                        </p>
+                        <div style="display: flex; gap: 1em; font-size: var(--small-size);">
+                            <span class="highlight-pink">📊 日产 50+ 报告</span>
+                            <span class="highlight">⏱️ 人均效率 3x</span>
+                            <span style="color: var(--accent-gold);">💰 年省 200万+</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="card" style="margin-bottom: var(--element-gap);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5em;">
+                            <h3>🏥 某三甲医院（日门诊 8000+）</h3>
+                            <span class="highlight" style="font-size: var(--small-size);">预约分诊</span>
+                        </div>
+                        <p style="font-size: var(--small-size); color: var(--text-secondary); margin-bottom: 0.5em;">
+                            AI Agent 处理电话/在线预约，智能分诊推荐科室，自动发送就诊提醒和注意事项
+                        </p>
+                        <div style="display: flex; gap: 1em; font-size: var(--small-size);">
+                            <span class="highlight-pink">📞 分流 70% 咨询</span>
+                            <span class="highlight">🎯 分诊准确 89%</span>
+                            <span style="color: var(--accent-gold);">📉 爽约率 -40%</span>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-bottom: var(--element-gap);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5em;">
+                            <h3>📚 某在线教育平台（百万级用户）</h3>
+                            <span class="highlight" style="font-size: var(--small-size);">学习助手</span>
+                        </div>
+                        <p style="font-size: var(--small-size); color: var(--text-secondary); margin-bottom: 0.5em;">
+                            7×24 小时答疑，根据学生薄弱点推荐练习题，生成个性化学习计划
+                        </p>
+                        <div style="display: flex; gap: 1em; font-size: var(--small-size);">
+                            <span class="highlight-pink">💬 日答疑 10万+</span>
+                            <span class="highlight">📈 完课率 +35%</span>
+                            <span style="color: var(--accent-gold);">⭐ NPS +20</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5em;">
+                            <h3>🎬 某 MCN 机构（签约达人 200+）</h3>
+                            <span class="highlight" style="font-size: var(--small-size);">内容运营</span>
+                        </div>
+                        <p style="font-size: var(--small-size); color: var(--text-secondary); margin-bottom: 0.5em;">
+                            热点监控 + 脚本生成 + 多平台分发 + 评论管理，运营团队从执行转向策略
+                        </p>
+                        <div style="display: flex; gap: 1em; font-size: var(--small-size);">
+                            <span class="highlight-pink">📝 日产内容 500+</span>
+                            <span class="highlight">👥 人效提升 4x</span>
+                            <span style="color: var(--accent-gold);">📊 互动率 +25%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 25: 2025-2026 Trends -->
+    <section class="slide" data-slide="25">
+        <div class="slide-content">
+            <span class="label reveal delay-1">TRENDS · 2025-2026 前沿趋势</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                AI Agent 正在进化的方向
+            </h2>
+            <div class="card-grid reveal delay-3">
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🔗</div>
+                    <h3>多 Agent 协作</h3>
+                    <p>不再是单个 Agent 工作，而是<strong>多个专业 Agent 组成团队</strong>：研究员 Agent 收集信息 → 分析师 Agent 处理数据 → 写作 Agent 生成报告 → 审核 Agent 把关质量</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-pink">🧠</div>
+                    <h3>长期记忆 + 个性化</h3>
+                    <p>Agent 能<strong>记住所有交互历史</strong>，了解你的偏好、习惯、工作方式，越用越懂你，真正成为"专属数字员工"</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon" style="color: var(--accent-gold);">🖥️</div>
+                    <h3>Computer Use 计算机操作</h3>
+                    <p>Agent 能<strong>像人一样操作电脑</strong>：点击、输入、拖拽、截图。不需要 API 对接，直接操作任何软件界面</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon neon-glow-cyan">🌐</div>
+                    <h3>实时联网 + 深度搜索</h3>
+                    <p><strong>实时获取最新信息</strong>，不再受训练数据截止限制。深度搜索能力，多轮检索 + 信息整合 + 来源验证</p>
+                </div>
+            </div>
+            <div class="two-col reveal delay-4">
+                <div class="tips-box">
+                    <div class="tips-box-title">🔮 即将到来</div>
+                    <p><strong>语音 Agent</strong> — 实时语音对话，自然打断 · <strong>视觉 Agent</strong> — 理解屏幕/摄像头内容 · <strong>物理 Agent</strong> — 控制机器人执行现实任务</p>
+                </div>
+                <div class="warning-box">
+                    <div class="warning-box-title">⚠️ 值得关注的风险</div>
+                    <p><strong>幻觉问题</strong>仍需人工复核 · <strong>安全边界</strong>需要明确设置 · <strong>成本控制</strong>复杂任务费用较高</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         PART 5: SECURITY & ADVANCED (Slides 26-29)
+         ======================================== -->
+
+    <!-- Slide 26: Security -->
+    <section class="slide" data-slide="26">
+        <div class="slide-content">
+            <span class="label reveal delay-1">SECURITY · 安全第一</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                ⚠️ 保护你的数据和密钥
+            </h2>
+            <div class="card-grid reveal delay-3">
+                <div class="card">
+                    <div class="card-icon">🔐</div>
+                    <h3>API Key 保护</h3>
+                    <p><strong>使用环境变量存储</strong>，不要硬编码在配置文件<br><code>export OPENAI_API_KEY=sk-xxx</code><br>或使用 .env 文件 + .gitignore</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🌐</div>
+                    <h3>网关绑定 localhost</h3>
+                    <p><strong>默认只监听 127.0.0.1</strong><br>不要暴露到公网，如需远程访问请配置 VPN 或反向代理 + 认证</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔍</div>
+                    <h3>审查第三方 Skills</h3>
+                    <p><strong>只安装可信来源的技能</strong><br>安装前查看源码、Stars 数、最近更新时间</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📁</div>
+                    <h3>工作目录隔离</h3>
+                    <p><strong>限制 Agent 可访问的文件范围</strong><br>不要设置为 / 或 ~，使用专用工作目录</p>
+                </div>
+            </div>
+            <div class="warning-box reveal delay-4">
+                <div class="warning-box-title">⚠️ 安全检查清单</div>
+                <p>✓ API Key 不在代码/配置中明文出现 · ✓ 服务只监听 localhost · ✓ 工作目录不含敏感文件 · ✓ 定期更新到最新版本</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 27: Cost Saving -->
+    <section class="slide" data-slide="27">
+        <div class="slide-content">
+            <span class="label reveal delay-1">COST · 省钱策略</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                智能模型路由：简单任务用便宜模型
+            </h2>
+            <div class="compare-grid reveal delay-3">
+                <div class="compare-col compare-col--left">
+                    <div class="compare-tag" style="color: var(--accent-gold);">💰 低成本模型</div>
+                    <h3 class="compare-title" style="color: var(--accent-gold);">GPT-4o-mini / Claude Haiku</h3>
+                    <ul class="compare-list">
+                        <li>邮件分类、标签打标</li>
+                        <li>简单文本格式化</li>
+                        <li>信息提取、摘要生成</li>
+                        <li>固定格式的回复模板</li>
+                        <li>数据清洗、格式转换</li>
+                    </ul>
+                    <p style="margin-top: 0.5em; font-size: var(--small-size); color: var(--accent-gold);">≈ $0.15 / 1M tokens</p>
+                </div>
+                <div class="compare-divider">⚡</div>
+                <div class="compare-col compare-col--right">
+                    <div class="compare-tag neon-glow-cyan">🧠 高能力模型</div>
+                    <h3 class="compare-title neon-glow-cyan">GPT-5.4 / Claude Sonnet 4.6</h3>
+                    <ul class="compare-list">
+                        <li>复杂数据分析</li>
+                        <li>代码生成与调试</li>
+                        <li>多步骤推理任务</li>
+                        <li>创意写作、策略建议</li>
+                        <li>复杂决策判断</li>
+                    </ul>
+                    <p style="margin-top: 0.5em; font-size: var(--small-size); color: var(--accent-cyan);">≈ $5 / 1M tokens</p>
+                </div>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">💡 配置示例</div>
+                <p>在 config.yaml 中设置：<code>routing: { simple: "gpt-4o-mini", complex: "gpt-5.4" }</code>，系统自动判断任务复杂度</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 28: Skills Ecosystem -->
+    <section class="slide" data-slide="28">
+        <div class="slide-content">
+            <span class="label reveal delay-1">ECOSYSTEM · Skills 生态</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                安装社区 Skills 扩展能力
+            </h2>
+            <div class="code-block reveal delay-3">
+                <span class="comment"># 搜索可用技能</span><br>
+                <span class="prompt">$</span> openclaw skills search email<br>
+                <span class="output">📦 gmail-manager      v2.1.0  ⭐ 1.2k  Gmail 收发管理</span><br>
+                <span class="output">📦 outlook-connector  v1.8.0  ⭐ 890   Outlook 365 集成</span><br>
+                <span class="output">📦 email-templates    v3.0.0  ⭐ 650   邮件模板库</span><br><br>
+                <span class="comment"># 安装指定技能</span><br>
+                <span class="prompt">$</span> openclaw skills install gmail-manager<br>
+                <span class="success">✓ Installed gmail-manager@2.1.0</span><br>
+                <span class="output">📖 配置说明: https://openclaw.ai/skills/gmail-manager</span><br><br>
+                <span class="comment"># 查看已安装技能</span><br>
+                <span class="prompt">$</span> openclaw skills list<br>
+                <span class="output">📦 gmail-manager      v2.1.0  ✓ configured</span><br>
+                <span class="output">📦 calendar-sync      v1.5.0  ✓ configured</span>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">🌟 热门 Skills 推荐</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.5em; margin-top: 0.5em;">
+                    <span style="display: inline-flex; align-items: center; padding: 0.3em 0.8em; background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 100px; font-size: var(--small-size); color: var(--accent-cyan);">📧 gmail-manager</span>
+                    <span style="display: inline-flex; align-items: center; padding: 0.3em 0.8em; background: rgba(255, 60, 120, 0.1); border: 1px solid rgba(255, 60, 120, 0.3); border-radius: 100px; font-size: var(--small-size); color: var(--accent-pink);">📝 notion-sync</span>
+                    <span style="display: inline-flex; align-items: center; padding: 0.3em 0.8em; background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 100px; font-size: var(--small-size); color: var(--accent-cyan);">💬 slack-bot</span>
+                    <span style="display: inline-flex; align-items: center; padding: 0.3em 0.8em; background: rgba(255, 60, 120, 0.1); border: 1px solid rgba(255, 60, 120, 0.3); border-radius: 100px; font-size: var(--small-size); color: var(--accent-pink);">🏠 homeassistant</span>
+                    <span style="display: inline-flex; align-items: center; padding: 0.3em 0.8em; background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 100px; font-size: var(--small-size); color: var(--accent-cyan);">🐦 twitter-publisher</span>
+                    <span style="display: inline-flex; align-items: center; padding: 0.3em 0.8em; background: rgba(255, 60, 120, 0.1); border: 1px solid rgba(255, 60, 120, 0.3); border-radius: 100px; font-size: var(--small-size); color: var(--accent-pink);">📰 rss-reader</span>
+                    <span style="display: inline-flex; align-items: center; padding: 0.3em 0.8em; background: rgba(0, 229, 255, 0.1); border: 1px solid rgba(0, 229, 255, 0.3); border-radius: 100px; font-size: var(--small-size); color: var(--accent-cyan);">🔍 ocr-scanner</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 28.5: Top 10 Must-Have Skills -->
+    <section class="slide" data-slide="28-plus">
+        <div class="slide-content">
+            <span class="label reveal delay-1">TOP 10 · 必装技能推荐</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                ClawHub 下载量 TOP 10 技能
+            </h2>
+            <p class="body-text reveal delay-2" style="margin-top: var(--element-gap); font-size: var(--small-size); color: var(--text-secondary);">
+                来自 <span class="highlight">clawhub.ai</span> 的社区热门技能 · 已被数十万用户使用
+            </p>
+            <div class="reveal delay-3" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: clamp(0.5rem, 1.2vw, 0.8rem); margin-top: var(--content-gap);">
+                <div style="background: var(--bg-card); border: 1px solid rgba(255, 60, 120, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">273k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">🔄</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-pink);">Self-Improving</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">持续改进的自学习智能体</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install pskoett/self-improving-agent
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">250k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">🔍</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-cyan);">Find Skills</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">发现和安装技能的助手</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install JimLiuxinghai/find-skills
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(255, 60, 120, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">189k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">📄</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-pink);">Summarize</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">总结网页/PDF/音视频内容</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install steipete/summarize
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">154k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">🌐</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-cyan);">Agent Browser</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">Rust高速浏览器自动化</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install TheSethRose/agent-browser
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(255, 60, 120, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">132k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">🛡️</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-pink);">Skill Vetter</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">安全审查技能检测可疑模式</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install spclaudehome/skill-vetter
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">125k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">📧</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-cyan);">Google Workspace</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">Gmail/Calendar/Drive全套</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install steipete/gog
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(255, 60, 120, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">123k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">💻</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-pink);">Github</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">gh CLI操作Issues和PR</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install steipete/github
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">122k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">🧠</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-cyan);">Ontology</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">智能体记忆知识图谱</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install oswalpalash/ontology
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(255, 60, 120, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">113k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">🚀</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-pink);">Proactive Agent</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">主动预测需求的智能体</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install halthelobster/proactive-agent
+                    </div>
+                </div>
+                <div style="background: var(--bg-card); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: clamp(6px, 1vw, 8px); padding: clamp(0.6rem, 1.2vw, 0.9rem); position: relative;">
+                    <div style="position: absolute; top: 0.5em; right: 0.5em; font-size: clamp(0.55rem, 0.9vw, 0.7rem); color: var(--accent-gold); font-weight: 600;">106k↓</div>
+                    <div style="display: flex; align-items: center; gap: 0.4em; margin-bottom: 0.4em;">
+                        <span style="font-size: clamp(0.9rem, 1.3vw, 1.1rem);">🌤️</span>
+                        <span style="font-size: clamp(0.75rem, 1.1vw, 0.9rem); font-weight: 600; color: var(--accent-cyan);">Weather</span>
+                    </div>
+                    <p style="font-size: clamp(0.65rem, 0.95vw, 0.75rem); color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5em;">天气预报无需API密钥</p>
+                    <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(0, 229, 255, 0.15); border-radius: 4px; padding: 0.35em 0.5em; font-family: 'JetBrains Mono', monospace; font-size: clamp(0.55rem, 0.85vw, 0.65rem); color: var(--accent-cyan); overflow-x: auto;">
+                        <span style="color: var(--accent-pink);">$</span> openclaw skills install steipete/weather
+                    </div>
+                </div>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">💡 一键安装全部</div>
+                <p>你可以依次安装这些技能,或访问 <strong>clawhub.ai/skills</strong> 浏览更多社区贡献的31,000+技能</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 29: Platforms -->
+    <section class="slide" data-slide="29">
+        <div class="slide-content">
+            <span class="label reveal delay-1">CONNECT · 消息平台连接</span>
+            <hr class="rule reveal delay-1">
+            <h2 class="reveal delay-2" style="font-size: var(--h2-size); font-family: var(--font-chinese);">
+                对接你常用的聊天平台
+            </h2>
+            <div class="card-grid reveal delay-3">
+                <div class="card">
+                    <div class="card-icon">✈️</div>
+                    <h3>Telegram</h3>
+                    <p><strong>推荐首选</strong> · 最易配置<br>1. @BotFather 创建 Bot<br>2. 获取 Bot Token<br>3. 填入 OpenClaw 配置<br><span style="color: var(--accent-green);">✓ 5 分钟完成</span></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎮</div>
+                    <h3>Discord</h3>
+                    <p><strong>团队协作</strong> · OAuth2<br>1. Discord Developer Portal<br>2. 创建 Application<br>3. 添加 Bot + 授权<br><span style="color: var(--accent-cyan);">✓ 10 分钟完成</span></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💬</div>
+                    <h3>WhatsApp</h3>
+                    <p><strong>商业场景</strong> · Business API<br>1. Meta Business 账号<br>2. 申请 WhatsApp API<br>3. 配置 Webhook<br><span style="color: var(--accent-gold);">⚠️ 需企业认证</span></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">💚</div>
+                    <h3>微信</h3>
+                    <p><strong>国内用户</strong> · 第三方桥接<br>1. 使用 wechaty 协议<br>2. 扫码登录网页微信<br>3. 注意合规风险<br><span style="color: var(--accent-pink);">⚠️ 非官方方案</span></p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🚀</div>
+                    <h3>飞书</h3>
+                    <p><strong>企业办公</strong> · 官方 Bot API<br>1. 飞书开放平台创建应用<br>2. 开通机器人能力<br>3. 配置事件订阅<br><span style="color: var(--accent-cyan);">✓ 15 分钟完成</span></p>
+                </div>
+            </div>
+            <div class="tips-box reveal delay-4">
+                <div class="tips-box-title">📖 详细教程</div>
+                <p>每个平台的完整对接指南：<span class="highlight">https://openclaw.ai/docs/platforms</span></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================
+         PART 6: CLOSING (Slides 30-31)
+         ======================================== -->
+
+    <!-- Slide 30: Quote -->
+    <section class="slide" data-slide="30">
+        <div class="slide-content">
+            <div class="quote-layout">
+                <div class="quote-mark reveal delay-1">"</div>
+                <blockquote class="quote-text reveal delay-2">
+                    OpenClaw 不是替代你，<br>
+                    而是给你一个<span class="neon-glow-cyan">不知疲倦的数字分身</span>，<br>
+                    让你<span class="neon-glow-pink">专注于真正重要的事</span>
+                </blockquote>
+                <div class="quote-attribution reveal delay-3">
+                    核心理念 · 让 AI 成为你的数字员工
+                </div>
+            </div>
+            <div class="stats-row reveal delay-4" style="margin-top: var(--content-gap);">
+                <div class="stat-item">
+                    <div class="stat-value">⏱️ 3h</div>
+                    <div class="stat-label">每天节省时间</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">📧 100+</div>
+                    <div class="stat-label">自动处理邮件</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">🔄 24/7</div>
+                    <div class="stat-label">全天候运行</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">🔒 100%</div>
+                    <div class="stat-label">数据本地存储</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Slide 31: Closing -->
+    <section class="slide slide-closing" data-slide="31">
+        <div class="slide-content">
+            <span class="label reveal delay-1">START NOW · 开始行动</span>
+            <h1 class="title-main reveal delay-2" style="font-size: clamp(1.8rem, 5vw, 3.5rem);">
+                开始你的 AI 之旅
+            </h1>
+            <p class="subtitle reveal delay-2">一行命令，解锁无限可能</p>
+            <div class="code-block reveal delay-3" style="display: inline-block; text-align: left;">
+                <span class="prompt">$</span> curl -fsSL https://openclaw.ai/install.sh | bash
+            </div>
+            <div class="closing-links reveal delay-4">
+                <a href="https://openclaw.ai" class="closing-link" target="_blank">🌐 官网</a>
+                <a href="https://github.com/openclaw" class="closing-link" target="_blank">📦 GitHub</a>
+                <a href="https://openclaw.ai/docs" class="closing-link" target="_blank">📖 文档</a>
+                <a href="https://discord.gg/openclaw" class="closing-link" target="_blank">💬 社区</a>
+            </div>
+            <div class="tips-box reveal delay-5" style="margin-top: var(--content-gap); display: inline-block;">
+                <div class="tips-box-title">🚀 下一步</div>
+                <p>加入 Discord 社区获取帮助 · 分享你的使用场景 · 贡献 Skills 生态</p>
+            </div>
+            <p class="meta reveal delay-5" style="margin-top: var(--content-gap);">
+                感谢观看 · 祝你使用愉快 · 期待你的反馈
+            </p>
+        </div>
+    </section>
+
+    <!-- Slide 32: QR Code -->
+    <section class="slide" data-slide="32">
+        <div class="slide-content" style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+            <span class="label reveal delay-1">CONNECT · 关注我们</span>
+            <hr class="rule reveal delay-1">
+            <div class="reveal delay-2" style="margin-top: var(--content-gap);">
+                <img src="IMG_3682.JPG" alt="北国AI二维码" style="width: clamp(200px, 25vw, 300px); height: auto; border-radius: clamp(8px, 1.5vw, 12px); box-shadow: 0 0 clamp(20px, 3vw, 40px) rgba(0, 229, 255, 0.3); border: 2px solid rgba(0, 229, 255, 0.3);">
+            </div>
+            <div class="reveal delay-3" style="margin-top: var(--content-gap);">
+                <p style="font-size: clamp(0.9rem, 2vw, 1.3rem); font-weight: 600; color: var(--text-primary); line-height: 1.6; font-family: var(--font-chinese);">
+                    <span class="neon-glow-cyan">围观北国AI创业人生</span>
+                </p>
+                <p style="font-size: clamp(0.8rem, 1.6vw, 1.1rem); color: var(--text-secondary); margin-top: 0.5em; font-family: var(--font-chinese);">
+                    领取AI创业落地案例集
+                </p>
+            </div>
+            <div class="tips-box reveal delay-4" style="margin-top: var(--content-gap); max-width: min(90vw, 600px);">
+                <div class="tips-box-title">📱 扫码关注</div>
+                <p>获取最新AI创业资讯 · 实战案例分享 · 技术交流</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===========================================
+         JAVASCRIPT: Navigation & Particles
+         =========================================== -->
+    <script>
+        (function() {
+            'use strict';
+
+            const searchParams = new URLSearchParams(window.location.search);
+            const isPdfExport = searchParams.has('pdf');
+
+            if (isPdfExport) {
+                document.body.classList.add('pdf-export');
+            }
+
+            // ===========================================
+            // PARTICLE SYSTEM
+            // ===========================================
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let animationId;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.vx = (Math.random() - 0.5) * 0.3;
+                    this.vy = (Math.random() - 0.5) * 0.3;
+                    this.radius = Math.random() * 1.5 + 0.5;
+                    this.alpha = Math.random() * 0.5 + 0.1;
+                }
+
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(0, 229, 255, ${this.alpha})`;
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                const particleCount = Math.min(80, Math.floor((canvas.width * canvas.height) / 15000));
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function drawConnections() {
+                const maxDistance = 120;
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+
+                        if (distance < maxDistance) {
+                            const alpha = (1 - distance / maxDistance) * 0.15;
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = `rgba(0, 229, 255, ${alpha})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+
+                drawConnections();
+                animationId = requestAnimationFrame(animateParticles);
+            }
+
+            if (!isPdfExport) {
+                // Initialize particles only for the interactive slide deck.
+                resizeCanvas();
+                initParticles();
+                animateParticles();
+
+                window.addEventListener('resize', () => {
+                    resizeCanvas();
+                    initParticles();
+                });
+            } else if (canvas) {
+                canvas.style.display = 'none';
+            }
+
+            // ===========================================
+            // SLIDE NAVIGATION
+            // ===========================================
+            const slides = document.querySelectorAll('.slide');
+            const totalSlides = slides.length;
+            const progressBar = document.getElementById('progress-bar');
+            const navDotsContainer = document.getElementById('nav-dots');
+            const currentSlideEl = document.getElementById('current-slide');
+            const totalSlidesEl = document.getElementById('total-slides');
+
+            totalSlidesEl.textContent = totalSlides;
+
+            if (!isPdfExport) {
+                slides.forEach((slide, index) => {
+                    const dot = document.createElement('button');
+                    dot.className = 'nav-dot';
+                    dot.setAttribute('aria-label', `Go to slide ${index + 1}`);
+                    dot.addEventListener('click', () => goToSlide(index));
+                    navDotsContainer.appendChild(dot);
+                });
+            }
+
+            const navDots = document.querySelectorAll('.nav-dot');
+
+            function updateProgress() {
+                const scrollTop = window.scrollY;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = (scrollTop / docHeight) * 100;
+                progressBar.style.width = `${progress}%`;
+            }
+
+            function getCurrentSlideIndex() {
+                const scrollTop = window.scrollY;
+                const viewportHeight = window.innerHeight;
+                return Math.round(scrollTop / viewportHeight);
+            }
+
+            function updateNavDots() {
+                const current = getCurrentSlideIndex();
+                navDots.forEach((dot, index) => {
+                    dot.classList.toggle('active', index === current);
+                });
+                currentSlideEl.textContent = current + 1;
+            }
+
+            function goToSlide(index) {
+                slides[index].scrollIntoView({ behavior: 'smooth' });
+            }
+
+            function nextSlide() {
+                const current = getCurrentSlideIndex();
+                if (current < totalSlides - 1) {
+                    goToSlide(current + 1);
+                }
+            }
+
+            function prevSlide() {
+                const current = getCurrentSlideIndex();
+                if (current > 0) {
+                    goToSlide(current - 1);
+                }
+            }
+
+            // Keyboard navigation
+            if (!isPdfExport) {
+                document.addEventListener('keydown', (e) => {
+                    switch(e.key) {
+                        case 'ArrowRight':
+                        case 'ArrowDown':
+                        case ' ':
+                        case 'PageDown':
+                            e.preventDefault();
+                            nextSlide();
+                            break;
+                        case 'ArrowLeft':
+                        case 'ArrowUp':
+                        case 'PageUp':
+                            e.preventDefault();
+                            prevSlide();
+                            break;
+                        case 'Home':
+                            e.preventDefault();
+                            goToSlide(0);
+                            break;
+                        case 'End':
+                            e.preventDefault();
+                            goToSlide(totalSlides - 1);
+                            break;
+                    }
+                });
+            }
+
+            // Touch navigation
+            let touchStartY = 0;
+            let touchEndY = 0;
+
+            if (!isPdfExport) {
+                document.addEventListener('touchstart', (e) => {
+                    touchStartY = e.changedTouches[0].screenY;
+                }, { passive: true });
+
+                document.addEventListener('touchend', (e) => {
+                    touchEndY = e.changedTouches[0].screenY;
+                    const diff = touchStartY - touchEndY;
+                    if (Math.abs(diff) > 50) {
+                        if (diff > 0) {
+                            nextSlide();
+                        } else {
+                            prevSlide();
+                        }
+                    }
+                }, { passive: true });
+            }
+
+            // Scroll events
+            if (!isPdfExport) {
+                let scrollTimeout;
+                window.addEventListener('scroll', () => {
+                    updateProgress();
+                    updateNavDots();
+
+                    clearTimeout(scrollTimeout);
+                    scrollTimeout = setTimeout(() => {
+                        const currentIndex = getCurrentSlideIndex();
+                        const currentSlide = slides[currentIndex];
+                        if (currentSlide) {
+                            const reveals = currentSlide.querySelectorAll('.reveal');
+                            reveals.forEach(el => el.classList.add('visible'));
+                        }
+                    }, 100);
+                }, { passive: true });
+            }
+
+            // Initial state
+            updateProgress();
+            updateNavDots();
+
+            // Reveal first slide elements
+            setTimeout(() => {
+                const firstSlide = slides[0];
+                if (firstSlide) {
+                    const reveals = firstSlide.querySelectorAll('.reveal');
+                    reveals.forEach(el => el.classList.add('visible'));
+                }
+            }, 100);
+
+            // Intersection Observer for reveal animations
+            if (!isPdfExport) {
+                const observerOptions = {
+                    root: null,
+                    rootMargin: '0px',
+                    threshold: 0.3
+                };
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const reveals = entry.target.querySelectorAll('.reveal');
+                            reveals.forEach(el => el.classList.add('visible'));
+                        }
+                    });
+                }, observerOptions);
+
+                slides.forEach(slide => observer.observe(slide));
+            }
+
+        })();
+    </script>
+
+    <script>
+        window.__PDF_READY__ = false;
+
+        async function waitForPdfAssets() {
+            const images = Array.from(document.images || []);
+            const imagePromises = images.map((img) => {
+                if (img.complete) {
+                    return Promise.resolve();
+                }
+                return new Promise((resolve) => {
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                });
+            });
+
+            if (document.fonts && document.fonts.ready) {
+                await Promise.all([document.fonts.ready, ...imagePromises]);
+            } else {
+                await Promise.all(imagePromises);
+            }
+        }
+
+        // Make all content visible immediately for PDF generation.
+        document.addEventListener('DOMContentLoaded', async function() {
+            const isPdfExport = new URLSearchParams(window.location.search).has('pdf');
+
+            document.querySelectorAll('.reveal').forEach(el => {
+                el.classList.add('visible');
+                el.style.opacity = '1';
+                el.style.transform = 'none';
+            });
+
+            if (isPdfExport) {
+                document.body.classList.add('pdf-export');
+                document.querySelectorAll('.nav-dots, .slide-nav, .progress-bar, .progress-bar-container, .slide-counter, .keyboard-hint, .logo').forEach(el => {
+                    if (el) {
+                        el.style.display = 'none';
+                    }
+                });
+            }
+
+            await waitForPdfAssets();
+            window.__PDF_READY__ = true;
+            console.log(isPdfExport ? 'PDF export mode ready' : 'Presentation ready');
+        });
+    </script>
+
+</body>
+</html>
